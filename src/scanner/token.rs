@@ -25,6 +25,7 @@ pub enum TokenType {
     // Literals
     Identifier,
     String,
+    Integer,
 
     Eof,
 }

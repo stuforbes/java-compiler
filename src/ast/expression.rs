@@ -9,6 +9,9 @@ pub enum Expression<'ast> {
     StringLiteral {
         value: &'ast str,
     },
+    IntegerLiteral {
+        value: i32
+    },
     Variable {
         name: &'ast str,
         type_def: Option<&'ast str>,
@@ -29,6 +32,10 @@ pub enum Expression<'ast> {
         name: &'ast str,
         type_def: Option<&'ast str>,
         value: Box<Expression<'ast>>,
+    },
+    ArrayAccess {
+        parent: Box<Expression<'ast>>,
+        index: Box<Expression<'ast>>,
     }
 }
 
@@ -45,6 +52,10 @@ impl<'ast> Expression<'ast> {
 
     pub fn new_string_literal(value: &'ast str) -> Expression<'ast> {
         Self::StringLiteral { value }
+    }
+
+    pub fn new_integer_literal(value: i32) -> Expression<'ast> {
+        Self::IntegerLiteral { value }
     }
 
     pub fn new_variable(name: &'ast str, type_def: Option<&'ast str>) -> Expression<'ast> {
@@ -65,5 +76,9 @@ impl<'ast> Expression<'ast> {
 
     pub fn new_assignment(name: &'ast str, type_def: Option<&'ast str>, value: Expression<'ast>) -> Expression<'ast> {
         Self::Assignment { name, type_def, value: Box::new(value) }
+    }
+
+    pub fn new_array_access(parent: Expression<'ast>, index: Expression<'ast>) -> Expression<'ast> {
+        Self::ArrayAccess { parent: Box::new(parent), index: Box::new(index) }
     }
 }

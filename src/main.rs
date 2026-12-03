@@ -10,6 +10,7 @@ fn main_spike() {
 
 
 fn main() {
+    env_logger::init();
     // let result = compile("samples/Simple.java");
     let result = compile("samples/StringVariableAssignment.java");
 

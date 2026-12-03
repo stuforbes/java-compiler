@@ -4,28 +4,35 @@ use crate::scanner::{Literal, Token, TokenType};
 use std::ops::Not;
 use strum::IntoEnumIterator;
 use strum_macros::EnumIter;
+use crate::ast::log::Log;
 
-#[derive(Clone, EnumIter)]
+#[derive(Clone, EnumIter, PartialEq, Debug)]
 enum ExpressionStructure {
+    ArrayAccess,
     ObjectExpression,
     Call,
     Identifier,
     StringLiteral,
+    IntegerLiteral,
 }
 
 impl ExpressionStructure {
-    pub fn next_expression_from_parser<'src, 'ast>(parser: &mut AstParser<'src>) -> Option<Expression<'ast>>
+    pub fn next_expression_from_parser<'src, 'ast>(parser: &mut AstParser<'src>, log: &mut Log) -> Option<Expression<'ast>>
     where
         'src: 'ast,
     {
         for expression_structure in ExpressionStructure::iter() {
-            parser.start_transaction();
-            let result = expression_structure.optionally_get_expression_from(parser);
+            log.debug(format!("\t\tAttempting to create expression {:?}", expression_structure).as_str());
+            parser.start_transaction(log);
+            log.down();
+            let result = expression_structure.optionally_get_expression_from(parser, log);
             if result.is_some() {
-                parser.commit();
+                log.up();
+                parser.commit(log);
                 return result;
             } else {
-                parser.rollback();
+                log.up();
+                parser.rollback(log);
             }
         }
         None
@@ -34,24 +41,50 @@ impl ExpressionStructure {
     fn next_expression_from_parser_within_range<'src, 'ast>(
         parser: &mut AstParser<'src>,
         within: Vec<ExpressionStructure>,
+        log: &mut Log,
     ) -> Option<Expression<'ast>>
     where
         'src: 'ast,
     {
         for expression_structure in within {
-            parser.start_transaction();
-            let result = expression_structure.optionally_get_expression_from(parser);
+            log.debug(format!("Attempting to create expression {:?} within", expression_structure).as_str());
+            parser.start_transaction(log);
+            let result = expression_structure.optionally_get_expression_from(parser, log);
             if result.is_some() {
-                parser.commit();
+                parser.commit(log);
                 return result;
             } else {
-                parser.rollback();
+                parser.rollback(log);
             }
         }
         None
     }
 
-    pub fn optionally_get_expression_from<'src, 'ast>(&self, parser: &mut AstParser<'src>) -> Option<Expression<'ast>>
+    fn next_expression_from_parser_excluding<'src, 'ast>(
+        parser: &mut AstParser<'src>,
+        excluding: ExpressionStructure,
+        log: &mut Log,
+    ) -> Option<Expression<'ast>>
+    where
+        'src: 'ast,
+    {
+        for expression_structure in ExpressionStructure::iter() {
+            if expression_structure != excluding {
+                log.debug(format!("Attempting to create expression {:?} excluding", expression_structure).as_str());
+                parser.start_transaction(log);
+                let result = expression_structure.optionally_get_expression_from(parser, log);
+                if result.is_some() {
+                    parser.commit(log);
+                    return result;
+                } else {
+                    parser.rollback(log);
+                }
+            }
+        }
+        None
+    }
+
+    pub fn optionally_get_expression_from<'src, 'ast>(&self, parser: &mut AstParser<'src>, log: &mut Log) -> Option<Expression<'ast>>
     where
         'src: 'ast,
     {
@@ -60,11 +93,21 @@ impl ExpressionStructure {
                 let parent = ExpressionStructure::next_expression_from_parser_within_range(
                     parser,
                     vec![ExpressionStructure::Identifier, ExpressionStructure::Call],
+                    log,
                 )?;
                 consume_next_token_if_type(TokenType::Dot, parser)?;
 
-                let child = ExpressionStructure::next_expression_from_parser(parser)?;
+                let child = ExpressionStructure::next_expression_from_parser(parser, log)?;
                 Some(Expression::new_object_expression(parent, child))
+            }
+            ExpressionStructure::ArrayAccess => {
+                let parent = ExpressionStructure::next_expression_from_parser_excluding(parser, ExpressionStructure::ArrayAccess, log)?;
+                consume_next_token_if_type(TokenType::LeftSquareBracket, parser);
+
+                let index = ExpressionStructure::next_expression_from_parser(parser, log)?;
+                consume_next_token_if_type(TokenType::RightSquareBracket, parser)?;
+
+                Some(Expression::new_array_access(parent, index))
             }
             ExpressionStructure::Call => {
                 let method_name = consume_next_token_if_type(TokenType::Identifier, parser)?;
@@ -72,7 +115,7 @@ impl ExpressionStructure {
 
                 let mut args = vec![];
                 while parser.is_next_token(TokenType::RightParen).not() {
-                    args.push(ExpressionStructure::next_expression_from_parser(parser)?);
+                    args.push(ExpressionStructure::next_expression_from_parser(parser, log)?);
 
                     if parser.is_next_token(TokenType::Comma) {
                         consume_next_token_if_type(TokenType::Comma, parser)?;
@@ -88,17 +131,25 @@ impl ExpressionStructure {
             }
             ExpressionStructure::StringLiteral => {
                 let token = consume_next_token_if_type(TokenType::String, parser)?;
-                Some(Expression::new_string_literal(string_value_from(token.literal())))
+                string_value_from(token.literal()).map(|string| {
+                    Expression::new_string_literal(string)
+                })
+            }
+            ExpressionStructure::IntegerLiteral => {
+                let token = consume_next_token_if_type(TokenType::Integer, parser)?;
+                int_value_from(token.literal()).map(|int| {
+                    Expression::new_integer_literal(int)
+                })
             }
         }
     }
 }
 
-pub fn find_next_expression<'src, 'ast>(parser: &mut AstParser<'src>) -> Option<Expression<'ast>>
+pub fn find_next_expression<'src, 'ast>(parser: &mut AstParser<'src>, log: &mut Log) -> Option<Expression<'ast>>
 where
     'src: 'ast,
 {
-    ExpressionStructure::next_expression_from_parser(parser)
+    ExpressionStructure::next_expression_from_parser(parser, log)
 }
 
 pub fn consume_next_token_if_type<'src>(expected_token_type: TokenType, parser: &mut AstParser<'src>) -> Option<Token<'src>> {
@@ -109,8 +160,17 @@ pub fn consume_next_token_if_type<'src>(expected_token_type: TokenType, parser: 
     }
 }
 
-fn string_value_from<'ast>(literal: &Literal<'ast>) -> &'ast str {
+fn string_value_from<'ast>(literal: &Literal<'ast>) -> Option<&'ast str> {
     match literal {
-        Literal::String(s) => s,
+        Literal::String(s) => Some(s),
+        _ => None
     }
 }
+
+fn int_value_from(literal: &Literal) -> Option<i32> {
+    match literal {
+        Literal::Integer(i) => Some(*i),
+        _ => None
+    }
+}
+

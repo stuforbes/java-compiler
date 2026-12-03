@@ -3,6 +3,7 @@ use crate::ast::class_builder::{Build, ClassBuilder};
 use crate::ast::class_state_machine_factory::ClassState;
 use crate::ast::method_builder::AstStatementBuilder;
 use crate::ast::parser::AstParser;
+use crate::ast::syntax_errors::SyntaxErrors;
 use crate::scanner::{Token, TokenType};
 
 pub mod class;
@@ -15,9 +16,12 @@ pub mod statement;
 mod statement_structure;
 mod parser;
 mod expression_structure;
+mod syntax_errors;
+mod log;
 
 pub fn to_ast<'a>(tokens: Vec<Token<'a>>) -> AstClass<'a> {
     let mut parser = AstParser::for_tokens(tokens);
+    let syntax_errors = SyntaxErrors::new();
     let mut class_state_machine = class_state_machine_factory::load();
     let mut class_builder = ClassBuilder::new();
 
@@ -81,7 +85,7 @@ pub fn to_ast<'a>(tokens: Vec<Token<'a>>) -> AstClass<'a> {
                     // No op
                 }
                 ClassState::MethodBody => {
-                    let mut statement_builder = AstStatementBuilder::new(&mut parser);
+                    let mut statement_builder = AstStatementBuilder::new(&mut parser, &syntax_errors);
                     statement_builder.build();
 
                     class_builder

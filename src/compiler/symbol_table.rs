@@ -1,12 +1,14 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
+#[allow(dead_code)]
 pub struct SymbolTable {
     fields: HashMap<String, FieldSymbol>,
     // TODO: This is not right - it doesn't handle method overloading
     methods: HashMap<String, MethodSymbol>,
 }
 
+#[allow(dead_code)]
 impl SymbolTable {
     pub fn new() -> Self {
         Self {
@@ -45,6 +47,7 @@ impl SymbolTable {
     }
 }
 
+#[allow(dead_code)]
 pub struct FieldSymbol {
     field_type: DataType,
 }

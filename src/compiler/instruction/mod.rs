@@ -1,6 +1,7 @@
 mod expression;
 mod call;
 mod string_literal;
+mod integer_literal;
 mod variable_assignment;
 mod object_expression;
 mod static_identifier;

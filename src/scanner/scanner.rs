@@ -96,6 +96,13 @@ impl<'a> Scanner<'a> {
             return;
         }
 
+        if Self::is_digit(next_char) {
+            if let Some(token) = self.integer_token() {
+                self.tokens.push(token)
+            }
+            return;
+        }
+
         // Handle unexpected character
 
     }
@@ -149,6 +156,17 @@ impl<'a> Scanner<'a> {
             Some(identifier) => Some(self.create_token(*identifier)),
             None => Some(self.create_token(TokenType::Identifier)),
         }
+    }
+
+    fn integer_token(&mut self) -> Option<Token<'a>> {
+        while Self::is_digit(self.peek()) {
+            self.next_char();
+        }
+
+        let str_representation = &self.source[self.token_start..self.current_position];
+        str_representation.parse::<i32>().map(|int| {
+            self.create_token_with_literal(TokenType::Integer, Literal::Integer(int))
+        }).ok()
     }
 
     fn prepare_token_start(&mut self) {

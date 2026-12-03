@@ -1,5 +1,6 @@
-use std::ops::Not;
 use crate::scanner::{Token, TokenType};
+use std::ops::Not;
+use crate::ast::log::Log;
 
 pub struct AstParser<'src> {
     tokens: Vec<Token<'src>>,
@@ -30,23 +31,33 @@ impl<'src> AstParser<'src> {
 
     pub fn auto_commit(&mut self, auto_commit: bool) {
         if auto_commit && self.transaction_positions.is_empty().not() {
-            panic!("Turning on auto commit, but commit checkpoint depth is still {:}", self.transaction_positions.len())
+            panic!(
+                "Turning on auto commit, but commit checkpoint depth is still {:}",
+                self.transaction_positions.len()
+            )
         }
         self.auto_commit = auto_commit
     }
 
-    pub fn start_transaction(&mut self) {
+    pub fn start_transaction(&mut self, log: &Log) {
+        log.debug(format!("Starting new transaction at position {:?}: {:?}",self.position, self.tokens[self.position]).as_str());
         self.transaction_positions.push(self.position)
     }
 
-    pub fn commit(&mut self) {
+    pub fn commit(&mut self, log: &Log) {
         self.ensure_auto_commit_disabled();
         self.transaction_positions.pop();
+        if self.position == self.tokens.len() {
+            println!("At end")
+        } else {
+            log.debug(format!("Committed transaction. Position is now {:?}: {:?}", self.position, self.tokens[self.position]).as_str());
+        }
     }
 
-    pub fn rollback(&mut self) {
+    pub fn rollback(&mut self, log: &Log) {
         self.ensure_auto_commit_disabled();
         self.position = self.transaction_positions.pop().unwrap();
+        log.debug(format!("Rolled transaction back. Position is now {:?}: {:?}", self.position, self.tokens[self.position]).as_str());
     }
 
     pub(crate) fn peek_next(&self) -> Token<'src> {
