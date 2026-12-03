@@ -1,3 +1,4 @@
+mod array_access;
 mod expression;
 mod call;
 mod string_literal;

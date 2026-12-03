@@ -1,4 +1,5 @@
 use crate::ast::expression::Expression;
+use crate::compiler::instruction::array_access::from_array_access;
 use crate::compiler::instruction::object_expression::from_object_expression;
 use crate::compiler::instruction::static_identifier::from_static_identifier;
 use crate::compiler::instruction::string_literal::from_string_literal;
@@ -17,8 +18,6 @@ pub fn from_expression(expression: &Expression, compilation_context: &mut Compil
         Expression::ObjectExpression { parent, child } => from_object_expression(parent, child, compilation_context, instructions),
         Expression::Variable { .. } => todo!("Not supported variable"),
         Expression::Assignment { .. } => todo!("Not supported assignment"),
-        Expression::ArrayAccess { .. } => {
-            todo!("Not supported array access")
-        }
+        Expression::ArrayAccess { parent, index } => from_array_access(parent, index, compilation_context, instructions),
     }
 }
