@@ -67,6 +67,11 @@ impl<'src> AstParser<'src> {
     pub(crate) fn is_next_token(&self, token_type: TokenType) -> bool {
         self.peek_next().token_type() == token_type
     }
+    
+    pub(crate) fn is_next_token_and_lexeme(&self, token_type: TokenType, lexeme: &str) -> bool {
+        let token = self.peek_next();
+        token.token_type() == token_type && token.lexeme().eq(lexeme)
+    }
 
     fn ensure_auto_commit_disabled(&mut self) {
         if self.auto_commit {

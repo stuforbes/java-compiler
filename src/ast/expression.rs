@@ -6,6 +6,14 @@ pub enum Expression<'ast> {
         method_name: &'ast str,
         arguments: Vec<Expression<'ast>>,
     },
+    Instantiation {
+        class_name: &'ast str,
+        arguments: Vec<Expression<'ast>>,
+    },
+    ArrayInitialisation {
+        array_type: &'ast str,
+        parameters: Vec<Expression<'ast>>,
+    },
     StringLiteral {
         value: &'ast str,
     },
@@ -47,6 +55,26 @@ impl<'ast> Expression<'ast> {
         Self::Call {
             method_name,
             arguments
+        }
+    }
+
+    pub fn new_instantiation(
+        class_name: &'ast str,
+        arguments: Vec<Expression<'ast>>,
+    ) -> Expression<'ast> {
+        Self::Instantiation {
+            class_name,
+            arguments,
+        }
+    }
+
+    pub fn new_array_initialisation(
+        array_type: &'ast str,
+        parameters: Vec<Expression<'ast>>,
+    ) -> Expression<'ast> {
+        Self::ArrayInitialisation {
+            array_type,
+            parameters,
         }
     }
 
