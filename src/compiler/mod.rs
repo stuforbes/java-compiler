@@ -20,7 +20,7 @@ use crate::java::{new_class_loader, ClassLoader};
 
 pub struct CompilationContext {
     resolver: Resolver,
-    constant_pool: ConstantPool,
+    constant_pool: ConstantPool<'static>,
     class_loader: ClassLoader,
     this_class: Option<ObjectReference>,
     scoped_object: Option<ObjectReference>,
@@ -77,7 +77,7 @@ impl CompilationContext {
     }
 }
 
-pub fn compile(class: &AstClass) -> CompileResult<ClassFile> {
+pub fn compile(class: &AstClass) -> CompileResult<ClassFile<'static>> {
     let constant_pool = ConstantPool::default();
     let packages = new_class_loader();
     let mut compilation_context = CompilationContext {

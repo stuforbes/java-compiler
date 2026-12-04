@@ -1,7 +1,7 @@
 use crate::ast::class::{AstMethod, AstScope};
 use ristretto_classfile::{Method, MethodAccessFlags};
 use ristretto_classfile::attributes::Attribute::Code;
-use ristretto_classfile::attributes::Instruction;
+use ristretto_classfile::attributes::{Instruction, MaxStack};
 use crate::compiler::{instruction, CompilationContext, EmptyCompileResult};
 use crate::compiler::resolved_class::ResolvedClass;
 use crate::compiler::result::{wrap, CompileResult, EMPTY_OK};
@@ -30,6 +30,8 @@ pub fn from(
 
     compilation_context.stack.drop_layer();
 
+    let max_stack = wrap(instructions.max_stack(&compilation_context.constant_pool))?;
+
     // TODO: multiple method arguments. Currently, only main() is supported, with `args` parameter
     let num_method_arguments: u16 = 1;
 
@@ -39,7 +41,7 @@ pub fn from(
         descriptor_index: wrap(compilation_context.constant_pool.add_utf8(method_parameters_str(ast_method)))?,
         attributes: vec![Code {
             name_index: main_method_code,
-            max_stack: 2, // need space for println parameters
+            max_stack,
             max_locals: num_method_arguments + num_fields_in_stack,
             code: instructions,
             exception_table: vec![],
@@ -107,7 +109,7 @@ fn method_parameters_str(ast_method: &AstMethod) -> String {
     }
 
     result.push(')');
-    parameter_str(ast_method.return_type(), false, &mut result);
+    parameter_str(ast_method.return_type(), ast_method.return_type_is_array(), &mut result);
     result
 }
 

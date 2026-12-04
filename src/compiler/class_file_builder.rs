@@ -8,7 +8,7 @@ const DEFAULT_SUPER_CLASS: &str = "java/lang/Object";
 pub fn from(
     class: &AstClass,
     mut compilation_context: &mut CompilationContext,
-) -> CompileResult<ClassFile> {
+) -> CompileResult<ClassFile<'static>> {
 
     let this_class = wrap(
         compilation_context
