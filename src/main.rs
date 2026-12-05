@@ -1,3 +1,5 @@
+#![expect(clippy::print_stdout, reason = "the binary reports its result on stdout")]
+
 use java_compiler::compile;
 use java_compiler::tools::counting_allocator::counting_allocator;
 
