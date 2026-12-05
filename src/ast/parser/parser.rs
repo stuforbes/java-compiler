@@ -19,7 +19,7 @@ impl<'src> AstParser<'src> {
         }
     }
 
-    pub(crate) fn next_token(&mut self) -> Token<'src> {
+    pub fn next_token(&mut self) -> Token<'src> {
         let i = self.position;
         self.position = i + 1;
         self.tokens[i]
@@ -60,15 +60,15 @@ impl<'src> AstParser<'src> {
         log.debug(format!("Rolled transaction back. Position is now {:?}: {:?}", self.position, self.tokens[self.position]).as_str());
     }
 
-    pub(crate) fn peek_next(&self) -> Token<'src> {
+    pub fn peek_next(&self) -> Token<'src> {
         self.tokens[self.position]
     }
 
-    pub(crate) fn is_next_token(&self, token_type: TokenType) -> bool {
+    pub fn is_next_token(&self, token_type: TokenType) -> bool {
         self.peek_next().token_type() == token_type
     }
-    
-    pub(crate) fn is_next_token_and_lexeme(&self, token_type: TokenType, lexeme: &str) -> bool {
+
+    pub(super) fn is_next_token_and_lexeme(&self, token_type: TokenType, lexeme: &str) -> bool {
         let token = self.peek_next();
         token.token_type() == token_type && token.lexeme().eq(lexeme)
     }
