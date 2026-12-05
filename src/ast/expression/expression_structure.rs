@@ -1,13 +1,13 @@
 use crate::ast::expression::Expression;
-use crate::ast::parser::AstParser;
-use crate::scanner::{Literal, Token, TokenType};
+use crate::ast::log::Log;
+use crate::ast::parser::{AstParser, consume_next_token_if_type, consume_next_token_if_type_and_lexeme};
+use crate::scanner::{Literal, TokenType};
 use std::ops::Not;
 use strum::IntoEnumIterator;
 use strum_macros::EnumIter;
-use crate::ast::log::Log;
 
 #[derive(Clone, EnumIter, PartialEq, Debug)]
-enum ExpressionStructure {
+pub enum ExpressionStructure {
     ArrayAccess,
     ObjectExpression,
     Call,
@@ -164,7 +164,6 @@ impl ExpressionStructure {
                 consume_next_token_if_type(TokenType::RightParen, parser)?;
 
                 Some(Expression::new_instantiation(class_name.lexeme(), args))
-
             }
             ExpressionStructure::Identifier => {
                 let identifier = consume_next_token_if_type(TokenType::Identifier, parser)?;
@@ -172,55 +171,26 @@ impl ExpressionStructure {
             }
             ExpressionStructure::StringLiteral => {
                 let token = consume_next_token_if_type(TokenType::String, parser)?;
-                string_value_from(token.literal()).map(|string| {
-                    Expression::new_string_literal(string)
-                })
+                string_value_from(token.literal()).map(|string| Expression::new_string_literal(string))
             }
             ExpressionStructure::IntegerLiteral => {
                 let token = consume_next_token_if_type(TokenType::Integer, parser)?;
-                int_value_from(token.literal()).map(|int| {
-                    Expression::new_integer_literal(int)
-                })
+                int_value_from(token.literal()).map(|int| Expression::new_integer_literal(int))
             }
         }
     }
 }
 
-pub fn find_next_expression<'src, 'ast>(parser: &mut AstParser<'src>, log: &mut Log) -> Option<Expression<'ast>>
-where
-    'src: 'ast,
-{
-    ExpressionStructure::next_expression_from_parser(parser, log)
-}
-
-pub fn consume_next_token_if_type<'src>(expected_token_type: TokenType, parser: &mut AstParser<'src>) -> Option<Token<'src>> {
-    if parser.has_more_tokens() && parser.is_next_token(expected_token_type) {
-        Some(parser.next_token())
-    } else {
-        None
-    }
-}
-
-pub fn consume_next_token_if_type_and_lexeme<'src>(expected_token_type: TokenType, lexeme: &str, parser: &mut AstParser<'src>) -> Option<Token<'src>> {
-    if parser.has_more_tokens() && parser.is_next_token_and_lexeme(expected_token_type, lexeme) {
-        Some(parser.next_token())
-    } else {
-        None
-    }
-}
-
-
 fn string_value_from<'ast>(literal: &Literal<'ast>) -> Option<&'ast str> {
     match literal {
         Literal::String(s) => Some(s),
-        _ => None
+        _ => None,
     }
 }
 
 fn int_value_from(literal: &Literal) -> Option<i32> {
     match literal {
         Literal::Integer(i) => Some(*i),
-        _ => None
+        _ => None,
     }
 }
-

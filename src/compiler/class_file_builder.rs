@@ -1,7 +1,7 @@
-use crate::ast::class::{AstClass, AstMethod};
-use crate::compiler::result::{wrap, CompileResult};
-use crate::compiler::{method_builder, CompilationContext};
-use ristretto_classfile::{ClassFile, Method, JAVA_21};
+use crate::ast::model::class::{AstClass, AstMethod};
+use crate::compiler::result::{CompileResult, wrap};
+use crate::compiler::{CompilationContext, method_builder};
+use ristretto_classfile::{ClassFile, JAVA_21, Method};
 
 const DEFAULT_SUPER_CLASS: &str = "java/lang/Object";
 

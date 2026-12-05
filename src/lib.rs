@@ -6,18 +6,12 @@ pub mod compiler;
 pub mod java;
 pub mod tools;
 
-use std::fs;
-use ristretto_classfile::ClassFile;
-use crate::ast::to_ast;
-use crate::ast::class::AstClass;
-use crate::compiler::{wrap, CompileError, EmptyCompileResult};
+use crate::ast::build_ast;
+use crate::compiler::{CompileError, EmptyCompileResult, wrap};
 use crate::io::read_file;
+use ristretto_classfile::ClassFile;
+use std::fs;
 
-#[allow(clippy::needless_lifetimes)]
-pub fn build_ast<'a>(source: &'a str) -> AstClass<'a> {
-    let tokens = scanner::scan(source);
-    to_ast(tokens)
-}
 
 pub fn compile(source_file_path: &str) -> EmptyCompileResult {
     let source = read_file(source_file_path);

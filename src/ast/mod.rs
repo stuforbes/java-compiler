@@ -1,28 +1,31 @@
-use crate::ast::class::{AstClass, AstScope};
-use crate::ast::class_builder::{Build, ClassBuilder};
-use crate::ast::class_state_machine_factory::ClassState;
-use crate::ast::method_builder::AstStatementBuilder;
+use crate::ast::class_state::ClassState;
 use crate::ast::parser::AstParser;
 use crate::ast::syntax_errors::SyntaxErrors;
+use crate::scanner;
 use crate::scanner::{Token, TokenType};
+use model::class::{AstClass, AstScope};
+use model::class_builder::{Build, ClassBuilder};
+use model::method_builder::AstStatementBuilder;
 
-pub mod class;
-mod class_builder;
-mod class_state_machine_factory;
-pub mod expression;
-mod method_builder;
-mod state_machine;
-pub mod statement;
-mod statement_structure;
+mod class_state;
+mod expression;
+mod statement;
 mod parser;
-mod expression_structure;
 mod syntax_errors;
 mod log;
+mod model;
 
-pub fn to_ast<'a>(tokens: Vec<Token<'a>>) -> AstClass<'a> {
+#[allow(clippy::needless_lifetimes)]
+pub fn build_ast<'a>(source: &'a str) -> AstClass<'a> {
+    let tokens = scanner::scan(source);
+    to_ast(tokens)
+}
+
+
+fn to_ast<'a>(tokens: Vec<Token<'a>>) -> AstClass<'a> {
     let mut parser = AstParser::for_tokens(tokens);
     let syntax_errors = SyntaxErrors::new();
-    let mut class_state_machine = class_state_machine_factory::load();
+    let mut class_state_machine = class_state::load_state_machine();
     let mut class_builder = ClassBuilder::new();
 
     while parser.has_more_tokens() {

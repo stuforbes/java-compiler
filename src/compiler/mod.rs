@@ -7,16 +7,16 @@ mod state_stack;
 mod resolver;
 mod symbol_table;
 
-use std::rc::Rc;
-use crate::ast::class::{AstClass, AstParameter};
+use crate::ast::model::class::{AstClass, AstParameter};
 use crate::compiler::class_file_builder::from;
-pub use crate::compiler::result::{wrap, CompileError, CompileResult, EmptyCompileResult};
-use ristretto_classfile::{ClassFile, ConstantPool};
 use crate::compiler::resolver::{ResolvedEntity, Resolver};
 use crate::compiler::result::EMPTY_OK;
+pub use crate::compiler::result::{CompileError, CompileResult, EmptyCompileResult, wrap};
 use crate::compiler::state_stack::StateStack;
 use crate::compiler::symbol_table::{DataType, SymbolTable};
-use crate::java::{new_class_loader, ClassLoader};
+use crate::java::{ClassLoader, new_class_loader};
+use ristretto_classfile::{ClassFile, ConstantPool};
+use std::rc::Rc;
 
 pub struct CompilationContext {
     resolver: Resolver,

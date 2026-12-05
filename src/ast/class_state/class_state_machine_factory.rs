@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use crate::ast::state_machine::{Operation, StateMachine};
+use crate::ast::class_state::state_machine::{Operation, StateMachine};
 use crate::scanner::TokenType;
 
 #[derive(Eq, PartialEq, Ord, PartialOrd, Hash, Debug, Copy, Clone)]

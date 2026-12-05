@@ -1,7 +1,6 @@
-use crate::ast::statement::Statement;
+use crate::ast::statement::{find_next_statement, Statement};
 use crate::ast::AstParser;
 use crate::ast::log::Log;
-use crate::ast::statement_structure::find_next_statement;
 use crate::ast::syntax_errors::SyntaxErrors;
 use crate::scanner::TokenType;
 

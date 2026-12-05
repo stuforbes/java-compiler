@@ -1,10 +1,10 @@
-use crate::ast::class::{AstMethod, AstScope};
-use ristretto_classfile::{Method, MethodAccessFlags};
+use crate::ast::model::class::{AstMethod, AstScope};
+use crate::compiler::resolved_class::ResolvedClass;
+use crate::compiler::result::{CompileResult, EMPTY_OK, wrap};
+use crate::compiler::{CompilationContext, EmptyCompileResult, instruction};
 use ristretto_classfile::attributes::Attribute::Code;
 use ristretto_classfile::attributes::{Instruction, MaxStack};
-use crate::compiler::{instruction, CompilationContext, EmptyCompileResult};
-use crate::compiler::resolved_class::ResolvedClass;
-use crate::compiler::result::{wrap, CompileResult, EMPTY_OK};
+use ristretto_classfile::{Method, MethodAccessFlags};
 
 pub fn from(
     ast_method: &AstMethod,

@@ -1,5 +1,5 @@
-use crate::ast::class::{AstClass, AstMethod, AstParameter, AstScope};
-use crate::ast::class_builder::AstScope::Default;
+use crate::ast::model::class::{AstClass, AstMethod, AstParameter, AstScope};
+use crate::ast::model::class_builder::AstScope::Default;
 use crate::ast::statement::Statement;
 
 pub trait Build<T> {
