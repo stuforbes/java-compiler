@@ -1,4 +1,4 @@
-use crate::ast::expression::Expression;
+use crate::ast::Expression;
 use crate::compiler::instruction::expression::from_expression;
 use crate::compiler::instruction::integer_literal::from_integer_literal;
 use crate::compiler::result::EMPTY_OK;

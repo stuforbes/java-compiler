@@ -1,4 +1,4 @@
-use crate::ast::model::class::{AstMethod, AstScope};
+use crate::ast::{AstMethod, AstScope};
 use crate::compiler::resolved_class::ResolvedClass;
 use crate::compiler::result::{CompileResult, EMPTY_OK, wrap};
 use crate::compiler::{CompilationContext, EmptyCompileResult, instruction};

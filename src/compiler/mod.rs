@@ -7,7 +7,7 @@ mod state_stack;
 mod resolver;
 mod symbol_table;
 
-use crate::ast::model::class::{AstClass, AstParameter};
+use crate::ast::{AstClass, AstParameter};
 use crate::compiler::class_file_builder::from;
 use crate::compiler::resolver::{ResolvedEntity, Resolver};
 use crate::compiler::result::EMPTY_OK;

@@ -1,6 +1,6 @@
-use java_compiler::ast::expression::Expression;
-use java_compiler::ast::model::class::{AstClass, AstMethod, AstParameter, AstScope};
-use java_compiler::ast::statement::Statement;
+use java_compiler::ast::Expression;
+use java_compiler::ast::{AstClass, AstMethod, AstParameter, AstScope};
+use java_compiler::ast::Statement;
 use java_compiler::test_support::{build_class_from_source_file_and_compare, build_method_only_and_compare};
 
 #[test]

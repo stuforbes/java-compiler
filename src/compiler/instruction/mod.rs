@@ -10,7 +10,7 @@ mod static_identifier;
 mod return_statement;
 
 use ristretto_classfile::attributes::Instruction;
-use crate::ast::statement::Statement;
+use crate::ast::Statement;
 use crate::compiler::{CompilationContext, EmptyCompileResult};
 use crate::compiler::instruction::expression::from_expression;
 use crate::compiler::instruction::return_statement::from_return;

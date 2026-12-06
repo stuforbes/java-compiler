@@ -8,7 +8,7 @@ use crate::ast::parser::AstParser;
 use crate::ast::syntax_errors::SyntaxErrors;
 use crate::scanner::TokenType;
 
-pub(super) use statement::Statement;
+pub use statement::Statement;
 pub(super) use ast_statement_builder::AstStatementBuilder;
 
 pub fn find_next_statement<'src, 'token, 'ast>(parser: &mut AstParser<'src>, syntax_errors: &SyntaxErrors, log: &mut Log) -> Option<Statement<'ast>>

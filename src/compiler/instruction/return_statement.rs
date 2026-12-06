@@ -1,5 +1,5 @@
 use ristretto_classfile::attributes::Instruction;
-use crate::ast::expression::Expression;
+use crate::ast::Expression;
 use crate::compiler::{CompilationContext, EmptyCompileResult};
 use crate::compiler::instruction::expression::from_expression;
 use crate::compiler::result::EMPTY_OK;

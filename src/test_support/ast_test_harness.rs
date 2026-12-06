@@ -1,6 +1,6 @@
-use crate::ast::expression::Expression;
-use crate::ast::model::class::{AstClass, AstMethod, AstParameter};
-use crate::ast::statement::Statement;
+use crate::ast::Expression;
+use crate::ast::{AstClass, AstMethod, AstParameter};
+use crate::ast::Statement;
 use crate::build_ast;
 use crate::io::read_file;
 use crate::test_support::comparator::check_and_report_difference_option;

@@ -2,7 +2,7 @@
 mod expression;
 mod expression_structure;
 
-pub(super) use expression::Expression;
+pub use expression::Expression;
 use expression_structure::ExpressionStructure;
 use crate::ast::log::Log;
 use crate::ast::parser::AstParser;

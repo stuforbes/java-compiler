@@ -1,4 +1,4 @@
-use crate::ast::model::class::{AstClass, AstMethod};
+use crate::ast::{AstClass, AstMethod};
 use crate::compiler::result::{CompileResult, wrap};
 use crate::compiler::{CompilationContext, method_builder};
 use ristretto_classfile::{ClassFile, JAVA_21, Method};

@@ -1,4 +1,4 @@
-use crate::ast::expression::Expression;
+use crate::ast::Expression;
 use crate::compiler::instruction::array_access::from_array_access;
 use crate::compiler::instruction::array_initialisation::from_array_initialisation;
 use crate::compiler::instruction::object_expression::from_object_expression;

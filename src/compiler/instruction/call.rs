@@ -1,4 +1,4 @@
-use crate::ast::expression::Expression;
+use crate::ast::Expression;
 use crate::compiler::instruction::expression::from_expression;
 use crate::compiler::{wrap, CompilationContext, CompileError, EmptyCompileResult};
 use ristretto_classfile::attributes::Instruction;
