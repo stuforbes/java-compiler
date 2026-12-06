@@ -18,7 +18,7 @@ use crate::java::{ClassLoader, new_class_loader};
 use ristretto_classfile::{ClassFile, ConstantPool};
 use std::rc::Rc;
 
-pub struct CompilationContext {
+struct CompilationContext {
     resolver: Resolver,
     constant_pool: ConstantPool<'static>,
     class_loader: ClassLoader,
@@ -30,45 +30,45 @@ pub struct CompilationContext {
 
 impl CompilationContext {
 
-    pub fn register_this_class(&mut self, class_path: String, class_id: u16) {
+    fn register_this_class(&mut self, class_path: String, class_id: u16) {
         self.this_class = Some(ObjectReference { class_path, class_id });
     }
 
-    pub fn this_class_id(&self) -> u16 {
+    fn this_class_id(&self) -> u16 {
         self.this_class
             .as_ref()
             .map(|o| o.class_id)
             .expect("This class has not been registered yet")
     }
 
-    pub fn this_class_path(&self) -> String {
+    fn this_class_path(&self) -> String {
         self.this_class
             .as_ref()
             .map(|o| o.class_path.clone())
             .expect("This class has not been registered yet")
     }
 
-    pub fn push_scoped_object(&mut self, class_path: String, class_id: u16) {
+    fn push_scoped_object(&mut self, class_path: String, class_id: u16) {
         self.scoped_object = Some(ObjectReference{ class_path, class_id })
     }
 
-    pub fn clear_scoped_object(&mut self) {
+    fn clear_scoped_object(&mut self) {
         self.scoped_object = None;
     }
 
-    pub fn scoped_class_path(&self) -> Option<String> {
+    fn scoped_class_path(&self) -> Option<String> {
         self.scoped_object
             .as_ref()
             .map(|o| o.class_path.clone())
     }
 
-    pub fn scoped_class_id(&self) -> Option<u16> {
+    fn scoped_class_id(&self) -> Option<u16> {
         self.scoped_object
             .as_ref()
             .map(|o| o.class_id)
     }
 
-    pub fn resolve(&mut self, name: &str) -> CompileResult<ResolvedEntity> {
+    fn resolve(&mut self, name: &str) -> CompileResult<ResolvedEntity> {
         if let Some(scoped_object) = &self.scoped_object {
             self.resolver.resolve_scoped(name, scoped_object.class_id, scoped_object.class_path.as_str(), &mut self.class_loader)
         } else {
