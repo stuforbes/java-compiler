@@ -1,32 +1,8 @@
 use std::collections::HashMap;
+use crate::ast::class_state::ClassState;
 use crate::ast::class_state::state_machine::{Operation, StateMachine};
 use crate::scanner::TokenType;
 
-#[derive(Eq, PartialEq, Ord, PartialOrd, Hash, Debug, Copy, Clone)]
-pub enum ClassState {
-    Initial,
-    ClassScope,
-    ClassDefinition,
-    ClassName,
-    ClassBody,
-
-    MethodQualifier,
-    MethodStatic,
-    MethodReturn,
-    MethodReturnArrayIndicatorStart,
-    MethodReturnArrayIndicatorEnd,
-    MethodName,
-    MethodParameters,
-    MethodParameterType,
-    MethodParameterArrayIndicatorStart,
-    MethodParameterArrayIndicatorEnd,
-    MethodParameterName,
-    MethodParametersEnd,
-    MethodBody,
-
-    ClassEnd,
-    Eof,
-}
 
 pub fn load() -> StateMachine<ClassState> {
     let state_contexts:  HashMap<(ClassState, TokenType), Operation<ClassState>> = vec![

@@ -1,11 +1,11 @@
-use crate::ast::class_state::ClassState;
 use crate::ast::parser::AstParser;
 use crate::ast::syntax_errors::SyntaxErrors;
 use crate::scanner;
 use crate::scanner::{Token, TokenType};
 use model::class::{AstClass, AstScope};
 use model::class_builder::{Build, ClassBuilder};
-use model::method_builder::AstStatementBuilder;
+use crate::ast::class_state::ClassState;
+use crate::ast::statement::AstStatementBuilder;
 
 mod class_state;
 mod expression;

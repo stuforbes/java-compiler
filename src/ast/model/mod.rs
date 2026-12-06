@@ -1,3 +1,2 @@
-pub mod class;
-pub mod class_builder;
-pub mod method_builder;
+pub(super) mod class;
+pub(super) mod class_builder;

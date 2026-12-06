@@ -1,12 +1,15 @@
 
 mod statement;
-mod statement_structure;
+mod statement_builder;
+mod ast_statement_builder;
 
-pub(super) use statement::Statement;
 use crate::ast::log::Log;
 use crate::ast::parser::AstParser;
 use crate::ast::syntax_errors::SyntaxErrors;
 use crate::scanner::TokenType;
+
+pub(super) use statement::Statement;
+pub(super) use ast_statement_builder::AstStatementBuilder;
 
 pub fn find_next_statement<'src, 'token, 'ast>(parser: &mut AstParser<'src>, syntax_errors: &SyntaxErrors, log: &mut Log) -> Option<Statement<'ast>>
 where
@@ -19,7 +22,7 @@ where
         log.debug("Attempting to find next statement");
         log.down();
         parser.start_transaction(log);
-        let result = statement_structure::StatementBuilder::next_statement_from(parser, log);
+        let result = statement_builder::StatementBuilder::next_statement_from(parser, log);
         if result.is_some() {
             log.up();
             parser.commit(log);

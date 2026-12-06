@@ -1,13 +1,13 @@
 use crate::ast::expression::Expression;
 use crate::ast::log::Log;
-use crate::ast::parser::{AstParser, consume_next_token_if_type, consume_next_token_if_type_and_lexeme};
+use crate::ast::parser::AstParser;
 use crate::scanner::{Literal, TokenType};
 use std::ops::Not;
 use strum::IntoEnumIterator;
 use strum_macros::EnumIter;
 
 #[derive(Clone, EnumIter, PartialEq, Debug)]
-pub enum ExpressionStructure {
+pub(super) enum ExpressionStructure {
     ArrayAccess,
     ObjectExpression,
     Call,
@@ -19,7 +19,7 @@ pub enum ExpressionStructure {
 }
 
 impl ExpressionStructure {
-    pub fn next_expression_from_parser<'src, 'ast>(parser: &mut AstParser<'src>, log: &mut Log) -> Option<Expression<'ast>>
+    pub(super) fn next_expression_from_parser<'src, 'ast>(parser: &mut AstParser<'src>, log: &mut Log) -> Option<Expression<'ast>>
     where
         'src: 'ast,
     {
@@ -38,6 +38,100 @@ impl ExpressionStructure {
             }
         }
         None
+    }
+
+    fn optionally_get_expression_from<'src, 'ast>(&self, parser: &mut AstParser<'src>, log: &mut Log) -> Option<Expression<'ast>>
+    where
+        'src: 'ast,
+    {
+        match self {
+            ExpressionStructure::ObjectExpression => {
+                let parent = ExpressionStructure::next_expression_from_parser_within_range(
+                    parser,
+                    vec![ExpressionStructure::Identifier, ExpressionStructure::Call],
+                    log,
+                )?;
+                parser.consume_next_token_if_type(TokenType::Dot)?;
+
+                let child = ExpressionStructure::next_expression_from_parser(parser, log)?;
+                Some(Expression::new_object_expression(parent, child))
+            }
+            ExpressionStructure::ArrayAccess => {
+                let parent = ExpressionStructure::next_expression_from_parser_excluding(parser, ExpressionStructure::ArrayAccess, log)?;
+                parser.consume_next_token_if_type(TokenType::LeftSquareBracket);
+
+                let index = ExpressionStructure::next_expression_from_parser(parser, log)?;
+                parser.consume_next_token_if_type(TokenType::RightSquareBracket)?;
+
+                Some(Expression::new_array_access(parent, index))
+            }
+            ExpressionStructure::Call => {
+                let method_name = parser.consume_next_token_if_type(TokenType::Identifier)?;
+                parser.consume_next_token_if_type(TokenType::LeftParen)?;
+
+                let mut args = vec![];
+                while parser.is_next_token(TokenType::RightParen).not() {
+                    args.push(ExpressionStructure::next_expression_from_parser(parser, log)?);
+
+                    if parser.is_next_token(TokenType::Comma) {
+                        parser.consume_next_token_if_type(TokenType::Comma)?;
+                    }
+                }
+                parser.consume_next_token_if_type(TokenType::RightParen)?;
+
+                Some(Expression::new_call(method_name.lexeme(), args))
+            }
+            ExpressionStructure::ArrayInitialisation => {
+                parser.consume_next_token_if_type_and_lexeme(TokenType::Identifier, "new")?;
+
+                let array_type = parser.consume_next_token_if_type(TokenType::Identifier)?;
+                parser.consume_next_token_if_type(TokenType::LeftSquareBracket)?;
+                parser.consume_next_token_if_type(TokenType::RightSquareBracket)?;
+                parser.consume_next_token_if_type(TokenType::LeftBrace)?;
+
+                let mut parameters = vec![];
+                while parser.is_next_token(TokenType::RightBrace).not() {
+                    parameters.push(ExpressionStructure::next_expression_from_parser(parser, log)?);
+
+                    if parser.is_next_token(TokenType::Comma) {
+                        parser.consume_next_token_if_type(TokenType::Comma)?;
+                    }
+                }
+                parser.consume_next_token_if_type(TokenType::RightBrace)?;
+
+                Some(Expression::new_array_initialisation(array_type.lexeme(), parameters))
+            }
+            ExpressionStructure::Instantiation => {
+                parser.consume_next_token_if_type_and_lexeme(TokenType::Identifier, "new")?;
+
+                let class_name = parser.consume_next_token_if_type(TokenType::Identifier)?;
+                parser.consume_next_token_if_type(TokenType::LeftParen)?;
+
+                let mut args = vec![];
+                while parser.is_next_token(TokenType::RightParen).not() {
+                    args.push(ExpressionStructure::next_expression_from_parser(parser, log)?);
+
+                    if parser.is_next_token(TokenType::Comma) {
+                        parser.consume_next_token_if_type(TokenType::Comma)?;
+                    }
+                }
+                parser.consume_next_token_if_type(TokenType::RightParen)?;
+
+                Some(Expression::new_instantiation(class_name.lexeme(), args))
+            }
+            ExpressionStructure::Identifier => {
+                let identifier = parser.consume_next_token_if_type(TokenType::Identifier)?;
+                Some(Expression::new_static_identifier(identifier.lexeme()))
+            }
+            ExpressionStructure::StringLiteral => {
+                let token = parser.consume_next_token_if_type(TokenType::String)?;
+                string_value_from(token.literal()).map(|string| Expression::new_string_literal(string))
+            }
+            ExpressionStructure::IntegerLiteral => {
+                let token = parser.consume_next_token_if_type(TokenType::Integer)?;
+                int_value_from(token.literal()).map(|int| Expression::new_integer_literal(int))
+            }
+        }
     }
 
     fn next_expression_from_parser_within_range<'src, 'ast>(
@@ -84,100 +178,6 @@ impl ExpressionStructure {
             }
         }
         None
-    }
-
-    pub fn optionally_get_expression_from<'src, 'ast>(&self, parser: &mut AstParser<'src>, log: &mut Log) -> Option<Expression<'ast>>
-    where
-        'src: 'ast,
-    {
-        match self {
-            ExpressionStructure::ObjectExpression => {
-                let parent = ExpressionStructure::next_expression_from_parser_within_range(
-                    parser,
-                    vec![ExpressionStructure::Identifier, ExpressionStructure::Call],
-                    log,
-                )?;
-                consume_next_token_if_type(TokenType::Dot, parser)?;
-
-                let child = ExpressionStructure::next_expression_from_parser(parser, log)?;
-                Some(Expression::new_object_expression(parent, child))
-            }
-            ExpressionStructure::ArrayAccess => {
-                let parent = ExpressionStructure::next_expression_from_parser_excluding(parser, ExpressionStructure::ArrayAccess, log)?;
-                consume_next_token_if_type(TokenType::LeftSquareBracket, parser);
-
-                let index = ExpressionStructure::next_expression_from_parser(parser, log)?;
-                consume_next_token_if_type(TokenType::RightSquareBracket, parser)?;
-
-                Some(Expression::new_array_access(parent, index))
-            }
-            ExpressionStructure::Call => {
-                let method_name = consume_next_token_if_type(TokenType::Identifier, parser)?;
-                consume_next_token_if_type(TokenType::LeftParen, parser)?;
-
-                let mut args = vec![];
-                while parser.is_next_token(TokenType::RightParen).not() {
-                    args.push(ExpressionStructure::next_expression_from_parser(parser, log)?);
-
-                    if parser.is_next_token(TokenType::Comma) {
-                        consume_next_token_if_type(TokenType::Comma, parser)?;
-                    }
-                }
-                consume_next_token_if_type(TokenType::RightParen, parser)?;
-
-                Some(Expression::new_call(method_name.lexeme(), args))
-            }
-            ExpressionStructure::ArrayInitialisation => {
-                consume_next_token_if_type_and_lexeme(TokenType::Identifier, "new", parser)?;
-
-                let array_type = consume_next_token_if_type(TokenType::Identifier, parser)?;
-                consume_next_token_if_type(TokenType::LeftSquareBracket, parser)?;
-                consume_next_token_if_type(TokenType::RightSquareBracket, parser)?;
-                consume_next_token_if_type(TokenType::LeftBrace, parser)?;
-
-                let mut parameters = vec![];
-                while parser.is_next_token(TokenType::RightBrace).not() {
-                    parameters.push(ExpressionStructure::next_expression_from_parser(parser, log)?);
-
-                    if parser.is_next_token(TokenType::Comma) {
-                        consume_next_token_if_type(TokenType::Comma, parser)?;
-                    }
-                }
-                consume_next_token_if_type(TokenType::RightBrace, parser)?;
-
-                Some(Expression::new_array_initialisation(array_type.lexeme(), parameters))
-            }
-            ExpressionStructure::Instantiation => {
-                consume_next_token_if_type_and_lexeme(TokenType::Identifier, "new", parser)?;
-
-                let class_name = consume_next_token_if_type(TokenType::Identifier, parser)?;
-                consume_next_token_if_type(TokenType::LeftParen, parser)?;
-
-                let mut args = vec![];
-                while parser.is_next_token(TokenType::RightParen).not() {
-                    args.push(ExpressionStructure::next_expression_from_parser(parser, log)?);
-
-                    if parser.is_next_token(TokenType::Comma) {
-                        consume_next_token_if_type(TokenType::Comma, parser)?;
-                    }
-                }
-                consume_next_token_if_type(TokenType::RightParen, parser)?;
-
-                Some(Expression::new_instantiation(class_name.lexeme(), args))
-            }
-            ExpressionStructure::Identifier => {
-                let identifier = consume_next_token_if_type(TokenType::Identifier, parser)?;
-                Some(Expression::new_static_identifier(identifier.lexeme()))
-            }
-            ExpressionStructure::StringLiteral => {
-                let token = consume_next_token_if_type(TokenType::String, parser)?;
-                string_value_from(token.literal()).map(|string| Expression::new_string_literal(string))
-            }
-            ExpressionStructure::IntegerLiteral => {
-                let token = consume_next_token_if_type(TokenType::Integer, parser)?;
-                int_value_from(token.literal()).map(|int| Expression::new_integer_literal(int))
-            }
-        }
     }
 }
 

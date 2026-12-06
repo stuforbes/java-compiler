@@ -25,13 +25,13 @@ where
         }
     }
 
-    pub fn build(&mut self) {
+    pub(crate) fn build(&mut self) {
         while self.parser.has_more_tokens() && self.parser.peek_next().token_type() != TokenType::RightBrace {
             self.next_statement();
         }
     }
 
-    pub fn statements(self) -> Vec<Statement<'ast>> {
+    pub(crate) fn statements(self) -> Vec<Statement<'ast>> {
         self.statements
     }
 

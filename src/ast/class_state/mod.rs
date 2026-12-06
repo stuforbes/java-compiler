@@ -1,10 +1,11 @@
 use crate::ast::class_state::state_machine::StateMachine;
 
+mod class_state;
 mod class_state_machine_factory;
-pub mod state_machine;
+mod state_machine;
 
-pub use class_state_machine_factory::ClassState;
+pub(super) use class_state::ClassState;
 
-pub fn load_state_machine() -> StateMachine<ClassState> {
+pub(super) fn load_state_machine() -> StateMachine<ClassState> {
     class_state_machine_factory::load()
 }

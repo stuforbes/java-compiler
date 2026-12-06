@@ -1,7 +1,6 @@
 use crate::ast::AstParser;
 use crate::ast::expression::find_next_expression;
 use crate::ast::log::Log;
-use crate::ast::parser::consume_next_token_if_type;
 use crate::ast::statement::Statement;
 use crate::scanner::TokenType;
 use strum::IntoEnumIterator;
@@ -36,37 +35,37 @@ impl StatementBuilder {
         None
     }
 
-    pub fn optionally_get_statement_from<'src, 'ast>(&self, parser: &mut AstParser<'src>, log: &mut Log) -> Option<Statement<'ast>>
+    fn optionally_get_statement_from<'src, 'ast>(&self, parser: &mut AstParser<'src>, log: &mut Log) -> Option<Statement<'ast>>
     where
         'src: 'ast,
     {
         match self {
             StatementBuilder::Assignment => {
-                let mut name = consume_next_token_if_type(TokenType::Identifier, parser)?;
+                let mut name = parser.consume_next_token_if_type(TokenType::Identifier)?;
                 let mut type_def = None;
                 if parser.is_next_token(TokenType::Identifier) {
                     type_def = Some(name.lexeme());
-                    name = consume_next_token_if_type(TokenType::Identifier, parser)?;
+                    name = parser.consume_next_token_if_type(TokenType::Identifier)?;
                 }
 
-                consume_next_token_if_type(TokenType::Equal, parser)?;
+                parser.consume_next_token_if_type(TokenType::Equal)?;
 
                 let statement = Statement::new_var_assignment(name.lexeme(), type_def, false, find_next_expression(parser, log));
-                consume_next_token_if_type(TokenType::SemiColon, parser)?;
+                parser.consume_next_token_if_type(TokenType::SemiColon)?;
                 Some(statement)
             }
             StatementBuilder::Expression => {
                 let statement = find_next_expression(parser, log).map(|expression| Statement::new_expression_statement(expression));
                 if statement.is_some() {
-                    consume_next_token_if_type(TokenType::SemiColon, parser)?;
+                    parser.consume_next_token_if_type(TokenType::SemiColon)?;
                 }
                 statement
             }
             StatementBuilder::Return => {
-                consume_next_token_if_type(TokenType::Return, parser)?;
+                parser.consume_next_token_if_type(TokenType::Return)?;
 
                 let statement = Statement::new_return_statement(find_next_expression(parser, log));
-                consume_next_token_if_type(TokenType::SemiColon, parser);
+                parser.consume_next_token_if_type(TokenType::SemiColon);
                 Some(statement)
             }
         }
