@@ -1,7 +1,7 @@
-use crate::compiler::{wrap, CompilationContext, CompileResult, EmptyCompileResult};
-use ristretto_classfile::attributes::Instruction;
-use crate::compiler::resolver::ResolvedEntity::{StaticClass, StaticFieldReference, VariableOnStack};
+use crate::compiler::context::ResolvedEntity::{StaticClass, StaticFieldReference, VariableOnStack};
 use crate::compiler::result::EMPTY_OK;
+use crate::compiler::{CompilationContext, CompileResult, EmptyCompileResult, wrap};
+use ristretto_classfile::attributes::Instruction;
 
 pub(super) fn from_static_identifier(name: &str, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> EmptyCompileResult {
     let resolved = compilation_context.resolve(name)?;

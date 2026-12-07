@@ -1,5 +1,5 @@
 use crate::ast::{AstClass, AstMethod};
-use crate::compiler::compilation_context::CompilationContext;
+use crate::compiler::context::CompilationContext;
 use crate::compiler::{CompileResult, wrap};
 use ristretto_classfile::{ClassFile, JAVA_21, Method};
 

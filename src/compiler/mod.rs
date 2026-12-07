@@ -1,17 +1,16 @@
-mod compilation_context;
-mod resolver;
 mod result;
-mod state_stack;
 mod symbol_table;
 mod class_builder;
+mod context;
 
 use crate::ast::AstClass;
 use crate::compiler::class_builder::build_class_file;
-use crate::compiler::compilation_context::CompilationContext;
 pub use crate::compiler::result::{CompileError, CompileResult, EmptyCompileResult, wrap};
 use crate::compiler::symbol_table::build_symbol_table_for_class;
 use crate::java::new_class_loader;
 use ristretto_classfile::{ClassFile, ConstantPool};
+
+pub(super) use context::CompilationContext;
 
 pub(super) fn compile(class: &AstClass) -> CompileResult<ClassFile<'static>> {
     let constant_pool = ConstantPool::default();

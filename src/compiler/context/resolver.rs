@@ -1,7 +1,7 @@
-use crate::compiler::state_stack::StateStack;
+use crate::compiler::context::state_stack::StateStack;
 use crate::compiler::{CompileError, CompileResult};
-use crate::java::class::JavaClass;
 use crate::java::ClassLoader;
+use crate::java::class::JavaClass;
 
 pub enum ResolvedEntity {
     VariableOnStack(u8),
