@@ -1,5 +1,4 @@
 mod compilation_context;
-mod resolved_class;
 mod resolver;
 mod result;
 mod state_stack;

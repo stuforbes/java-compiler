@@ -1,11 +1,11 @@
 use crate::ast::{AstMethod, AstScope};
 use crate::compiler::class_builder::instruction;
-use crate::compiler::resolved_class::ResolvedClass;
 use crate::compiler::result::{CompileResult, EMPTY_OK, wrap};
 use crate::compiler::{CompilationContext, EmptyCompileResult};
 use ristretto_classfile::attributes::Attribute::Code;
 use ristretto_classfile::attributes::{Instruction, MaxStack};
 use ristretto_classfile::{Method, MethodAccessFlags};
+use crate::compiler::class_builder::class_name_qualifier::fully_resolve;
 
 pub fn build_method(
     ast_method: &AstMethod,
@@ -135,9 +135,9 @@ fn parameter_str_after_array_resolution(param_type: &str, result: &mut String) {
 }
 
 fn handle_non_primitive(s: &str, result: &mut String) {
-    if let Some(class) = ResolvedClass::from_name(s) {
+    if let Some(class) = fully_resolve(s) {
         result.push('L');
-        result.push_str(class.fully_qualified());
+        result.push_str(class.as_str());
         result.push(';');
     }
 }
