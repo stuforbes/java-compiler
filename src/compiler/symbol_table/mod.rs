@@ -1,5 +1,9 @@
+mod builder;
+
 use std::collections::HashMap;
 use std::rc::Rc;
+
+pub(super) use builder::build_symbol_table_for_class;
 
 #[allow(dead_code)]
 pub struct SymbolTable {

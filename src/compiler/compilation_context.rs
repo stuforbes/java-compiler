@@ -16,7 +16,7 @@ pub(super) struct CompilationContext {
 }
 
 impl CompilationContext {
-    pub(super) fn new(constant_pool: ConstantPool<'static>, class_loader: ClassLoader) -> CompilationContext {
+    pub(super) fn new(constant_pool: ConstantPool<'static>, class_loader: ClassLoader, symbol_table: SymbolTable) -> CompilationContext {
         CompilationContext {
             constant_pool,
             resolver: Resolver {},
@@ -24,7 +24,7 @@ impl CompilationContext {
             this_class: None,
             scoped_object: None,
             stack: StateStack::new(),
-            symbol_table: SymbolTable::new(),
+            symbol_table,
         }
     }
 
