@@ -2,7 +2,7 @@ use ristretto_classfile::attributes::Instruction;
 use crate::compiler::{wrap, CompilationContext, CompileResult, EmptyCompileResult};
 use crate::compiler::result::EMPTY_OK;
 
-pub fn from_integer_literal(
+pub(super) fn from_integer_literal(
     value: i32,
     compilation_context: &mut CompilationContext,
     instructions: &mut Vec<Instruction>

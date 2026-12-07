@@ -2,7 +2,7 @@ use ristretto_classfile::attributes::Instruction;
 use crate::compiler::{wrap, CompilationContext, EmptyCompileResult};
 use crate::compiler::result::EMPTY_OK;
 
-pub fn from_string_literal(
+pub(super) fn from_string_literal(
     value: &str,
     compilation_context: &mut CompilationContext,
     instructions: &mut Vec<Instruction>

@@ -1,11 +1,11 @@
 use crate::ast::Expression;
-use crate::compiler::instruction::expression::from_expression;
-use crate::compiler::instruction::integer_literal::from_integer_literal;
+use crate::compiler::class_builder::instruction::expression::from_expression;
+use crate::compiler::class_builder::instruction::integer_literal::from_integer_literal;
 use crate::compiler::result::EMPTY_OK;
-use crate::compiler::{wrap, CompilationContext, CompileError, CompileResult, EmptyCompileResult};
+use crate::compiler::{CompilationContext, CompileError, CompileResult, EmptyCompileResult, wrap};
 use ristretto_classfile::attributes::{ArrayType, Instruction};
 
-pub fn from_array_initialisation(
+pub(super) fn from_array_initialisation(
     array_type: &str,
     parameters: &Vec<Expression>,
     compilation_context: &mut CompilationContext,

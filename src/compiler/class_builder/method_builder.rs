@@ -1,12 +1,13 @@
 use crate::ast::{AstMethod, AstScope};
+use crate::compiler::class_builder::instruction;
 use crate::compiler::resolved_class::ResolvedClass;
 use crate::compiler::result::{CompileResult, EMPTY_OK, wrap};
-use crate::compiler::{CompilationContext, EmptyCompileResult, instruction};
+use crate::compiler::{CompilationContext, EmptyCompileResult};
 use ristretto_classfile::attributes::Attribute::Code;
 use ristretto_classfile::attributes::{Instruction, MaxStack};
 use ristretto_classfile::{Method, MethodAccessFlags};
 
-pub fn from(
+pub fn build_method(
     ast_method: &AstMethod,
     compilation_context: &mut CompilationContext,
 ) -> CompileResult<Method> {
@@ -52,15 +53,13 @@ pub fn from(
 
 fn build_instructions(method: &AstMethod, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> EmptyCompileResult {
     for statement in method.statements() {
-        instruction::from(statement, compilation_context, instructions)?;
+        instruction::append_instructions_from_statement(statement, compilation_context, instructions)?;
 
         compilation_context.clear_scoped_object();
     }
     if method.return_type() == "void" {
         instructions.push(Instruction::Return);
     }
-
-    println!("{:?}", instructions);
 
     EMPTY_OK
 }

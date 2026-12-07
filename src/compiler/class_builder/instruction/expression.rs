@@ -1,15 +1,15 @@
 use crate::ast::Expression;
-use crate::compiler::instruction::array_access::from_array_access;
-use crate::compiler::instruction::array_initialisation::from_array_initialisation;
-use crate::compiler::instruction::object_expression::from_object_expression;
-use crate::compiler::instruction::static_identifier::from_static_identifier;
-use crate::compiler::instruction::string_literal::from_string_literal;
-use crate::compiler::instruction::integer_literal::from_integer_literal;
+use crate::compiler::class_builder::instruction::array_access::from_array_access;
+use crate::compiler::class_builder::instruction::array_initialisation::from_array_initialisation;
+use crate::compiler::class_builder::instruction::call::from_call_expression;
+use crate::compiler::class_builder::instruction::integer_literal::from_integer_literal;
+use crate::compiler::class_builder::instruction::object_expression::from_object_expression;
+use crate::compiler::class_builder::instruction::static_identifier::from_static_identifier;
+use crate::compiler::class_builder::instruction::string_literal::from_string_literal;
 use crate::compiler::{CompilationContext, EmptyCompileResult};
 use ristretto_classfile::attributes::Instruction;
-use crate::compiler::instruction::call::from_call_expression;
 
-pub fn from_expression(expression: &Expression, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> EmptyCompileResult {
+pub(super) fn from_expression(expression: &Expression, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> EmptyCompileResult {
     match expression {
         Expression::Call { method_name, arguments } => from_call_expression(method_name, arguments, compilation_context, instructions),
         Expression::Instantiation { .. } => todo!("Not supported instantiation"),

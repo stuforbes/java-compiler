@@ -1,10 +1,10 @@
 use crate::ast::Expression;
-use crate::compiler::instruction::expression::from_expression;
-use crate::compiler::{wrap, CompilationContext, CompileError, EmptyCompileResult};
-use ristretto_classfile::attributes::Instruction;
+use crate::compiler::class_builder::instruction::expression::from_expression;
 use crate::compiler::result::EMPTY_OK;
+use crate::compiler::{CompilationContext, CompileError, EmptyCompileResult, wrap};
+use ristretto_classfile::attributes::Instruction;
 
-pub fn from_call_expression(
+pub(super) fn from_call_expression(
     method_name: &str,
     arguments: &Vec<Expression>,
     compilation_context: &mut CompilationContext,

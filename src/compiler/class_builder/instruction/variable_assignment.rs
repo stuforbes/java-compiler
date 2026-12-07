@@ -1,10 +1,10 @@
 use crate::ast::Expression;
-use crate::compiler::instruction::expression::from_expression;
+use crate::compiler::class_builder::instruction::expression::from_expression;
+use crate::compiler::result::EMPTY_OK;
 use crate::compiler::{CompilationContext, EmptyCompileResult};
 use ristretto_classfile::attributes::Instruction;
-use crate::compiler::result::EMPTY_OK;
 
-pub fn from_variable_assignment(
+pub(super) fn from_variable_assignment(
     name: &str,
     _var_type: Option<&str>,
     _is_final: bool,

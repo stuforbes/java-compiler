@@ -1,10 +1,10 @@
 use crate::ast::Expression;
-use crate::compiler::instruction::expression::from_expression;
+use crate::compiler::class_builder::instruction::expression::from_expression;
 use crate::compiler::result::EMPTY_OK;
 use crate::compiler::{CompilationContext, EmptyCompileResult};
 use ristretto_classfile::attributes::Instruction;
 
-pub fn from_array_access(
+pub(super) fn from_array_access(
     parent: &Expression,
     index: &Expression,
     compilation_context: &mut CompilationContext,
