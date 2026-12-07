@@ -18,7 +18,7 @@ pub fn from_variable_assignment(
 
     from_expression(&value.as_ref().unwrap(), compilation_context, instructions)?;
 
-    let id = compilation_context.stack.push(name);
+    let id = compilation_context.stack_mut().push(name);
     instructions.push(Instruction::Astore(id));
 
     EMPTY_OK

@@ -10,7 +10,7 @@ pub fn from_call_expression(
     compilation_context: &mut CompilationContext,
     instructions: &mut Vec<Instruction>
 ) -> EmptyCompileResult {
-    if compilation_context.scoped_object.is_some() {
+    if compilation_context.has_scoped_object() {
         from_call_expression_on_scoped_object(method_name, arguments, compilation_context, instructions)?
     } else {
         from_call_expression_on_current_class(method_name, arguments, compilation_context, instructions)?
@@ -24,7 +24,7 @@ fn from_call_expression_on_scoped_object(method_name: &str, arguments: &Vec<Expr
     let method_descriptor = lookup_method_descriptor(class_path.as_str(), method_name, compilation_context)?;
     let method_ref = wrap(
         compilation_context
-            .constant_pool
+            .constant_pool_mut()
             .add_method_ref(class_id, method_name, method_descriptor.as_str()),
     )?;
 
@@ -43,16 +43,19 @@ fn from_call_expression_on_current_class(method_name: &str, arguments: &Vec<Expr
     let class_path = compilation_context.this_class_path();
     let class_id = compilation_context.this_class_id();
 
-    if !compilation_context.symbol_table.contains_method(&method_name.to_string()) {
+    if !compilation_context.symbol_table().contains_method(&method_name.to_string()) {
         return Err(CompileError::UnknownMethod { class: class_path, method: method_name.to_string() })
     }
 
-    let method = compilation_context.symbol_table.method_named(&method_name.to_string());
+    let method_descriptor = compilation_context
+        .symbol_table()
+        .method_named(&method_name.to_string())
+        .descriptor();
 
     let method_ref = wrap(
         compilation_context
-            .constant_pool
-            .add_method_ref(class_id, method_name, method.descriptor().as_str()),
+            .constant_pool_mut()
+            .add_method_ref(class_id, method_name, method_descriptor.as_str()),
     )?;
 
     for argument in arguments {
@@ -68,7 +71,7 @@ fn from_call_expression_on_current_class(method_name: &str, arguments: &Vec<Expr
 fn lookup_method_descriptor(class_path: &str, method_name: &str, compilation_context: &mut CompilationContext) -> Result<String, CompileError> {
 
     let method = compilation_context
-        .class_loader
+        .class_loader_mut()
         .load(class_path)
         .and_then(|field_class| field_class.method_named(method_name))
         .ok_or_else(|| CompileError::UnknownMethod {

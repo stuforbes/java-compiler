@@ -19,26 +19,26 @@ pub fn from(
             )
         );
 
-    let main_method_code = wrap(compilation_context.constant_pool.add_utf8("Code"))?;
+    let main_method_code = wrap(compilation_context.constant_pool_mut().add_utf8("Code"))?;
 
-    compilation_context.stack.new_layer();
+    compilation_context.stack_mut().new_layer();
     let mut instructions: Vec<Instruction> = vec![];
     build_instructions(ast_method, compilation_context, &mut instructions)?;
 
     // TODO: This will break when methods have inner stack layers
-    let num_fields_in_stack = compilation_context.stack.count();
+    let num_fields_in_stack = compilation_context.stack_mut().count();
 
-    compilation_context.stack.drop_layer();
+    compilation_context.stack_mut().drop_layer();
 
-    let max_stack = wrap(instructions.max_stack(&compilation_context.constant_pool))?;
+    let max_stack = wrap(instructions.max_stack(&compilation_context.constant_pool()))?;
 
     // TODO: multiple method arguments. Currently, only main() is supported, with `args` parameter
     let num_method_arguments: u16 = 1;
 
     Ok(Method {
         access_flags: method_access_flags,
-        name_index: wrap(compilation_context.constant_pool.add_utf8(ast_method.name()))?,
-        descriptor_index: wrap(compilation_context.constant_pool.add_utf8(method_parameters_str(ast_method)))?,
+        name_index: wrap(compilation_context.constant_pool_mut().add_utf8(ast_method.name()))?,
+        descriptor_index: wrap(compilation_context.constant_pool_mut().add_utf8(method_parameters_str(ast_method)))?,
         attributes: vec![Code {
             name_index: main_method_code,
             max_stack,

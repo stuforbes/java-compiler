@@ -7,7 +7,7 @@ pub fn from_string_literal(
     compilation_context: &mut CompilationContext,
     instructions: &mut Vec<Instruction>
 ) -> EmptyCompileResult {
-    let index = wrap(compilation_context.constant_pool.add_string(value))?;
+    let index = wrap(compilation_context.constant_pool_mut().add_string(value))?;
 
     instructions.push(Instruction::Ldc_w(index));
     EMPTY_OK

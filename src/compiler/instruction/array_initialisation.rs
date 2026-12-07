@@ -44,12 +44,12 @@ fn array_instructions_for(array_type: &str, compilation_context: &mut Compilatio
         "double" => (Instruction::Newarray(ArrayType::Double), Instruction::Dastore),
         class_name => {
             let full_name = compilation_context
-                .class_loader
+                .class_loader_mut()
                 .load(class_name)
                 .map(|class| class.full_name())
                 .ok_or_else(|| CompileError::UnknownClass(class_name.to_string()))?;
 
-            let class_id = wrap(compilation_context.constant_pool.add_class(&full_name))?;
+            let class_id = wrap(compilation_context.constant_pool_mut().add_class(&full_name))?;
             (Instruction::Anewarray(class_id), Instruction::Aastore)
         }
     };

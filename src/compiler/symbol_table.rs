@@ -29,7 +29,7 @@ impl SymbolTable {
         self.fields.insert(name, FieldSymbol { field_type: data_type });
     }
 
-    pub fn contains_method(&mut self, name: &String) -> bool {
+    pub fn contains_method(&self, name: &String) -> bool {
         self.methods.contains_key(name)
     }
 
