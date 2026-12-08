@@ -18,7 +18,7 @@ where
 {
     parser.auto_commit(false);
 
-    while parser.has_more_tokens() {
+    while parser.has_more_tokens() && parser.peek_next().token_type() != TokenType::RightBrace {
         log.debug("Attempting to find next statement");
         log.down();
         parser.start_transaction(log);

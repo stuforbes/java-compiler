@@ -10,7 +10,7 @@ pub struct AstParser<'src> {
 }
 
 impl<'src> AstParser<'src> {
-    pub fn for_tokens(tokens: Vec<Token<'src>>) -> Self {
+    pub(crate) fn for_tokens(tokens: Vec<Token<'src>>) -> Self {
         Self {
             tokens,
             position: 0,

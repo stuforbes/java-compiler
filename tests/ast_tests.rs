@@ -72,3 +72,22 @@ fn should_build_method_with_string_variable_assignment() {
         ),
     );
 }
+
+#[test]
+fn syntax_error_in_method_body_should_not_consume_closing_brace() {
+    let source = r#"
+        public class Simple {
+            public static void first() {
+                foo bar baz;
+            }
+
+            public static void second() {
+            }
+        }
+    "#;
+
+    let class = java_compiler::ast::build_ast(source);
+
+    let method_names: Vec<&str> = class.methods().iter().map(|m| m.name()).collect();
+    assert_eq!(vec!["first", "second"], method_names);
+}
