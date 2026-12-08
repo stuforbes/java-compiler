@@ -1,4 +1,4 @@
-use crate::ast::Expression;
+use crate::ast::{Expression, SyntaxError};
 use crate::ast::{AstClass, AstMethod, AstParameter};
 use crate::ast::Statement;
 use crate::build_ast;
@@ -14,9 +14,10 @@ const CLASS_WRAPPER: &str = r"
 
 pub fn build_class_from_source_file_and_compare(file_path: &str, expected_class: AstClass) {
     let source = read_file(file_path);
+
     let actual_class = build_ast(source.as_str());
 
-    let result = do_comparison(&expected_class, &actual_class, "Class", check_and_report_difference_in_class);
+    let result = do_comparison(&expected_class, &actual_class.class(), "Class", check_and_report_difference_in_class);
 
     assert_eq!(ComparisonResult::Match, result, "Not a match: {:}", result)
 }
@@ -24,14 +25,23 @@ pub fn build_class_from_source_file_and_compare(file_path: &str, expected_class:
 pub fn build_method_only_and_compare(content: &str, expected_method: AstMethod) {
     let source = CLASS_WRAPPER.replace("%%", content);
 
-    let actual_class = build_ast(source.as_str());
+    let result = build_ast(source.as_str());
+    let ast_class = result.class();
+    assert_eq!(1, ast_class.methods().len());
 
-    assert_eq!(1, actual_class.methods().len());
-
-    let actual_first_method = &actual_class.methods().first().unwrap();
+    let actual_first_method = &ast_class.methods().first().unwrap();
     let result = do_comparison(&expected_method, actual_first_method, "Method", check_and_report_differences_in_methods);
 
     assert_eq!(ComparisonResult::Match, result, "Not a match {:}", result);
+}
+
+pub fn build_ast_class(content: &str) -> (AstClass<'static>, Vec<SyntaxError>) {
+    // Note the leak() function here - we declare a string here that has to outlive 
+    // this function, as it is used within the AstClass.
+    // We wouldn't do this in prod code, but for tests it's ok
+    let source: &'static str = CLASS_WRAPPER.replace("%%", content).leak();
+
+    build_ast(source).into_parts()
 }
 
 fn check_and_report_difference_in_class(expected_class: &AstClass, actual_class: &AstClass, name: &str, differences: &mut Vec<String>) {
@@ -274,7 +284,7 @@ fn check_and_report_differences_in_expressions(
                 "Unsure how to compare {:}. Expected {:?} but was {:?}",
                 name, unknown_expected, unknown_actual
             )
-            .to_string(),
+                .to_string(),
         ),
     }
 }

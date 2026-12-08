@@ -1,4 +1,5 @@
 use std::io::Error;
+use crate::ast::SyntaxError;
 
 pub type CompileResult<T> = Result<T, CompileError>;
 pub type EmptyCompileResult = CompileResult<()>;
@@ -7,6 +8,7 @@ pub const EMPTY_OK: EmptyCompileResult = Ok(());
 
 #[derive(Debug)]
 pub enum CompileError {
+    SyntaxErrors(Vec<SyntaxError>),
     Ristretto(ristretto_classfile::Error),
     FileSystem(Error),
     UnknownClass(String),

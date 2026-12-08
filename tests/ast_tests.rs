@@ -1,7 +1,7 @@
-use java_compiler::ast::Expression;
+use java_compiler::ast::{build_ast, Expression};
 use java_compiler::ast::{AstClass, AstMethod, AstParameter, AstScope};
 use java_compiler::ast::Statement;
-use java_compiler::test_support::{build_class_from_source_file_and_compare, build_method_only_and_compare};
+use java_compiler::test_support::{build_class_from_source_file_and_compare, build_method_only_and_compare, build_ast_class};
 
 #[test]
 fn should_build_simple_ast() {
@@ -76,18 +76,20 @@ fn should_build_method_with_string_variable_assignment() {
 #[test]
 fn syntax_error_in_method_body_should_not_consume_closing_brace() {
     let source = r#"
-        public class Simple {
-            public static void first() {
-                foo bar baz;
-            }
+        public static void first() {
+            foo bar baz;
+        }
 
-            public static void second() {
-            }
+        public static void second() {
         }
     "#;
 
-    let class = java_compiler::ast::build_ast(source);
+    let (class, syntax_errors) = build_ast_class(source);
 
     let method_names: Vec<&str> = class.methods().iter().map(|m| m.name()).collect();
     assert_eq!(vec!["first", "second"], method_names);
+
+    assert_eq!(1, syntax_errors.len());
+    assert_eq!(1, syntax_errors[0].line());
+    assert_eq!("Unexpected token", syntax_errors[0].message());
 }

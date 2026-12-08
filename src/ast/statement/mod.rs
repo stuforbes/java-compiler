@@ -31,8 +31,8 @@ where
             let token = parser.next_token();
 
             syntax_errors.record(token.token_type(), 1, "Unexpected token".to_string());
-            while parser.has_more_tokens() && parser.peek_next().token_type() != TokenType::RightBrace && parser.peek_next().token_type() != TokenType::SemiColon {
-                parser.next_token();
+            if token.token_type() != TokenType::SemiColon {
+                skip_to_end_of_statement(parser);
             }
             log.up();
             parser.commit(log);
@@ -45,4 +45,14 @@ where
     // TODO: Is this correct??
     // parser.rollback(log);
     None
+}
+
+fn skip_to_end_of_statement(parser: &mut AstParser) {
+    while parser.has_more_tokens()
+        && !parser.is_next_token(TokenType::RightBrace)
+        && !parser.is_next_token(TokenType::SemiColon)
+    {
+        parser.next_token();
+    }
+    parser.consume_next_token_if_type(TokenType::SemiColon);
 }

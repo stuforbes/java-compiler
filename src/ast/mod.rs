@@ -1,3 +1,4 @@
+use std::ops::Not;
 use crate::ast::class_state::ClassState;
 use crate::ast::parser::AstParser;
 use crate::ast::statement::AstStatementBuilder;
@@ -16,16 +17,41 @@ mod scanner;
 pub use expression::Expression;
 pub use model::class::{AstClass, AstMethod, AstParameter, AstScope};
 pub use statement::Statement;
+pub(super) use syntax_errors::SyntaxError;
+
 use crate::ast::scanner::{Token, TokenType};
 
+pub(super) struct AstResult<'a> {
+    class: AstClass<'a>,
+    syntax_errors: Vec<SyntaxError>,
+}
+
+impl <'a> AstResult<'a> {
+    pub(super) fn class(self) -> AstClass<'a> {
+        self.class
+    }
+    
+    pub(super) fn has_errors(&self) -> bool {
+        self.syntax_errors.is_empty().not()
+    }
+    
+    pub(super) fn syntax_errors(self) -> Vec<SyntaxError> {
+        self.syntax_errors
+    }
+
+    pub(super) fn into_parts(self) -> (AstClass<'a>, Vec<SyntaxError>) {
+        (self.class, self.syntax_errors)
+    }
+}
+
 #[allow(clippy::needless_lifetimes)]
-pub fn build_ast<'a>(source: &'a str) -> AstClass<'a> {
+pub fn build_ast<'a>(source: &'a str) -> AstResult<'a> {
     let tokens = scanner::scan(source);
     to_ast(tokens)
 }
 
 
-fn to_ast<'a>(tokens: Vec<Token<'a>>) -> AstClass<'a> {
+fn to_ast<'a>(tokens: Vec<Token<'a>>) -> AstResult<'a> {
     let mut parser = AstParser::for_tokens(tokens);
     let syntax_errors = SyntaxErrors::new();
     let mut class_state_machine = class_state::load_state_machine();
@@ -104,7 +130,11 @@ fn to_ast<'a>(tokens: Vec<Token<'a>>) -> AstClass<'a> {
         }
     }
 
-    class_builder.build()
+    let class = class_builder.build();
+    AstResult {
+        class,
+        syntax_errors: syntax_errors.errors(),
+    }
 }
 
 fn scope_for(token_type: TokenType) -> AstScope {
