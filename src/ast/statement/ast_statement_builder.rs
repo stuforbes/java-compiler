@@ -1,8 +1,8 @@
-use crate::ast::statement::{find_next_statement, Statement};
 use crate::ast::AstParser;
 use crate::ast::log::Log;
+use crate::ast::scanner::TokenType;
+use crate::ast::statement::{Statement, find_next_statement};
 use crate::ast::syntax_errors::SyntaxErrors;
-use crate::scanner::TokenType;
 
 pub struct AstStatementBuilder<'p, 'src, 'ast>
 where

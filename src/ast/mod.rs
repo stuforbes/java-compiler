@@ -1,10 +1,8 @@
-use crate::ast::parser::AstParser;
-use crate::ast::syntax_errors::SyntaxErrors;
-use crate::scanner;
-use crate::scanner::{Token, TokenType};
-use model::class_builder::{Build, ClassBuilder};
 use crate::ast::class_state::ClassState;
+use crate::ast::parser::AstParser;
 use crate::ast::statement::AstStatementBuilder;
+use crate::ast::syntax_errors::SyntaxErrors;
+use model::class_builder::{Build, ClassBuilder};
 
 mod class_state;
 mod expression;
@@ -13,10 +11,12 @@ mod parser;
 mod syntax_errors;
 mod log;
 mod model;
+mod scanner;
 
+pub use expression::Expression;
 pub use model::class::{AstClass, AstMethod, AstParameter, AstScope};
 pub use statement::Statement;
-pub use expression::Expression;
+use crate::ast::scanner::{Token, TokenType};
 
 #[allow(clippy::needless_lifetimes)]
 pub fn build_ast<'a>(source: &'a str) -> AstClass<'a> {

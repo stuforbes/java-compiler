@@ -1,5 +1,5 @@
+use crate::ast::scanner::TokenType;
 use std::cell::RefCell;
-use crate::scanner::TokenType;
 
 pub struct SyntaxErrors {
     syntax_errors: RefCell<Vec<SyntaxError>>,

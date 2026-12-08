@@ -1,7 +1,7 @@
-use std::collections::HashMap;
 use crate::ast::class_state::ClassState;
 use crate::ast::class_state::state_machine::{Operation, StateMachine};
-use crate::scanner::TokenType;
+use crate::ast::scanner::TokenType;
+use std::collections::HashMap;
 
 
 pub fn load() -> StateMachine<ClassState> {

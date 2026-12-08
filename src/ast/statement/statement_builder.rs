@@ -1,8 +1,8 @@
 use crate::ast::AstParser;
 use crate::ast::expression::find_next_expression;
 use crate::ast::log::Log;
+use crate::ast::scanner::TokenType;
 use crate::ast::statement::Statement;
-use crate::scanner::TokenType;
 use strum::IntoEnumIterator;
 use strum_macros::EnumIter;
 

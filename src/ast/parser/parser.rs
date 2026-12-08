@@ -1,6 +1,6 @@
-use crate::scanner::{Token, TokenType};
-use std::ops::Not;
 use crate::ast::log::Log;
+use crate::ast::scanner::{Token, TokenType};
+use std::ops::Not;
 
 pub struct AstParser<'src> {
     tokens: Vec<Token<'src>>,

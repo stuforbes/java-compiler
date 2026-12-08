@@ -1,8 +1,8 @@
-use crate::scanner::TokenType;
+use crate::ast::class_state::state_machine::StateMachineError::NoTransitionAvailable;
+use crate::ast::scanner::TokenType;
 use std::collections::HashMap;
 use std::fmt::Debug;
 use std::hash::Hash;
-use crate::ast::class_state::state_machine::StateMachineError::NoTransitionAvailable;
 
 #[derive(Copy, Clone)]
 #[allow(dead_code)]

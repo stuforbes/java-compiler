@@ -1,5 +1,5 @@
-use crate::scanner::literal::Literal;
-use crate::scanner::token::{Token, TokenType};
+use crate::ast::scanner::literal::Literal;
+use crate::ast::scanner::token::{Token, TokenType};
 use lazy_static::lazy_static;
 use std::collections::HashMap;
 
@@ -28,7 +28,7 @@ lazy_static! {
 
 #[allow(clippy::needless_lifetimes)]
 pub fn scan<'a>(source: &'a str) -> Vec<Token<'a>> {
-    let mut scanner = crate::scanner::scanner::Scanner::for_source(source);
+    let mut scanner = crate::ast::scanner::scanner::Scanner::for_source(source);
     scanner.scan_tokens();
     scanner.tokens()
 }

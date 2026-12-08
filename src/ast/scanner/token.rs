@@ -1,4 +1,4 @@
-use crate::scanner::literal::Literal;
+use crate::ast::scanner::literal::Literal;
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Hash)]
 pub enum TokenType {

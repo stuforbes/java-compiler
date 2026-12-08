@@ -1,5 +1,4 @@
 mod io;
-mod scanner;
 pub mod ast;
 pub mod test_support;
 pub mod compiler;
