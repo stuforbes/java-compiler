@@ -1,4 +1,5 @@
-use java_compiler::test_support::compile_source_and_assert_output_is;
+use java_compiler::compiler::CompileError;
+use java_compiler::test_support::{compile_source_and_assert_output_is, compile_source_expecting_error};
 
 #[cfg(test)]
 mod tests {
@@ -40,5 +41,15 @@ mod tests {
     fn should_compile_local_method_invocation_returning_a_string_array() {
         // init_logger();
         compile_source_and_assert_output_is("samples/MethodInvocationReturningStringArray.java", "MethodInvocationReturningStringArray", "a string array returned from a method");
+    }
+
+    #[test]
+    fn should_compile_local_method_invocation_with_an_object_parameter() {
+        compile_source_and_assert_output_is("samples/MethodInvocationWithObjectParameter.java", "MethodInvocationWithObjectParameter", "a method with an object parameter");
+    }
+
+    #[test]
+    fn should_fail_to_compile_method_with_unknown_parameter_type() {
+        compile_source_expecting_error("samples/UnknownParameterType.java", CompileError::UnknownClass("NoSuchType".to_string()));
     }
 }

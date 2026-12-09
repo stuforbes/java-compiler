@@ -34,5 +34,5 @@ fn write(file_name: &str, class_file: ClassFile) -> EmptyCompileResult {
     // TODO: We shouldn't leak ristretto out of the compile module
     wrap(class_file.to_bytes(&mut buffer))?;
 
-    fs::write("{name}.class".replace("{name}", file_name), buffer).map_err(|e| CompileError::FileSystem(e))
+    fs::write("{name}.class".replace("{name}", file_name), buffer).map_err(|e| CompileError::FileSystem(e.to_string()))
 }

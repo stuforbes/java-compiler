@@ -6,11 +6,11 @@ pub type EmptyCompileResult = CompileResult<()>;
 
 pub const EMPTY_OK: EmptyCompileResult = Ok(());
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum CompileError {
     SyntaxErrors(Vec<SyntaxError>),
     Ristretto(ristretto_classfile::Error),
-    FileSystem(Error),
+    FileSystem(String),
     UnknownClass(String),
     UnknownMethod { class: String, method: String },
     UnknownField { class: String, field: String },

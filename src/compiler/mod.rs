@@ -15,7 +15,7 @@ pub(super) use context::CompilationContext;
 pub(super) fn compile(class: &AstClass) -> CompileResult<ClassFile<'static>> {
     let constant_pool = ConstantPool::default();
     let mut class_loader = new_class_loader();
-    let symbol_table = build_symbol_table_for_class(class, &mut class_loader);
+    let symbol_table = build_symbol_table_for_class(class, &mut class_loader)?;
     let mut compilation_context = CompilationContext::new(constant_pool, class_loader, symbol_table);
 
     build_class_file(class, &mut compilation_context)

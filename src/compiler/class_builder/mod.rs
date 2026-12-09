@@ -5,7 +5,6 @@ use ristretto_classfile::{ClassFile, JAVA_21, Method};
 
 mod method_builder;
 mod instruction;
-mod class_name_qualifier;
 
 const DEFAULT_SUPER_CLASS: &str = "java/lang/Object";
 

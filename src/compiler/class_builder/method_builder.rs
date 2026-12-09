@@ -5,7 +5,6 @@ use crate::compiler::{CompilationContext, EmptyCompileResult};
 use ristretto_classfile::attributes::Attribute::Code;
 use ristretto_classfile::attributes::{Instruction, MaxStack};
 use ristretto_classfile::{Method, MethodAccessFlags};
-use crate::compiler::class_builder::class_name_qualifier::fully_resolve;
 
 pub fn build_method(
     ast_method: &AstMethod,
@@ -33,13 +32,18 @@ pub fn build_method(
 
     let max_stack = wrap(instructions.max_stack(&compilation_context.constant_pool()))?;
 
+    let descriptor = compilation_context
+        .symbol_table()
+        .method_named(&ast_method.name().to_string())
+        .descriptor();
+
     // TODO: multiple method arguments. Currently, only main() is supported, with `args` parameter
     let num_method_arguments: u16 = 1;
 
     Ok(Method {
         access_flags: method_access_flags,
         name_index: wrap(compilation_context.constant_pool_mut().add_utf8(ast_method.name()))?,
-        descriptor_index: wrap(compilation_context.constant_pool_mut().add_utf8(method_parameters_str(ast_method)))?,
+        descriptor_index: wrap(compilation_context.constant_pool_mut().add_utf8(descriptor))?,
         attributes: vec![Code {
             name_index: main_method_code,
             max_stack,
@@ -95,49 +99,5 @@ fn append_final_flag_from(
         method_access_flags | MethodAccessFlags::FINAL
     } else {
         method_access_flags
-    }
-}
-
-fn method_parameters_str(ast_method: &AstMethod) -> String {
-    let mut result = String::new();
-
-    result.push('(');
-
-    for parameter in ast_method.parameters() {
-        parameter_str(parameter.param_type(), parameter.is_array(), &mut result);
-    }
-
-    result.push(')');
-    parameter_str(ast_method.return_type(), ast_method.return_type_is_array(), &mut result);
-    result
-}
-
-fn parameter_str(param_type: &str, is_array: bool, result: &mut String) {
-    if is_array {
-        result.push('[');
-    }
-    parameter_str_after_array_resolution(param_type, result);
-}
-
-fn parameter_str_after_array_resolution(param_type: &str, result: &mut String) {
-    match param_type {
-        "bool" => result.push('Z'),
-        "byte" => result.push('B'),
-        "char" => result.push('C'),
-        "short" => result.push('S'),
-        "int" => result.push('I'),
-        "long" => result.push('J'),
-        "float" => result.push('F'),
-        "double" => result.push('D'),
-        "void" => result.push('V'),
-        s => handle_non_primitive(s, result),
-    }
-}
-
-fn handle_non_primitive(s: &str, result: &mut String) {
-    if let Some(class) = fully_resolve(s) {
-        result.push('L');
-        result.push_str(class.as_str());
-        result.push(';');
     }
 }

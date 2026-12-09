@@ -5,9 +5,20 @@ use crate::java::package::Package;
 
 pub fn build() -> Package {
     let mut package = Package::new("java/lang");
+    package.add_class(load_object());
     package.add_class(load_system());
     package.add_class(load_string());
     package
+}
+
+fn load_object() -> JavaClass {
+    JavaClass::new(
+        "Object",
+        "java.lang.Object",
+        "Ljava/lang/Object",
+        as_map(vec![]),
+        as_map(vec![]),
+    )
 }
 
 fn load_system() -> JavaClass {

@@ -21,7 +21,7 @@ impl SyntaxErrors {
 }
 
 #[allow(dead_code)]
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct SyntaxError {
     token_type: TokenType,
     line: u8,
