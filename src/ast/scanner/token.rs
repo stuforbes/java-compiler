@@ -27,6 +27,9 @@ pub enum TokenType {
     String,
     Integer,
 
+    // A run of one or more characters the scanner doesn't recognise
+    Unrecognised,
+
     Eof,
 }
 

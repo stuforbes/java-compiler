@@ -104,8 +104,25 @@ impl<'a> Scanner<'a> {
             return;
         }
 
-        // Handle unexpected character
+        let token = self.unrecognised_token();
+        self.tokens.push(token);
+    }
 
+    fn unrecognised_token(&mut self) -> Token<'a> {
+        while !self.is_finished() && !Self::starts_recognised_token(self.peek()) {
+            self.next_char();
+        }
+
+        self.create_token(TokenType::Unrecognised)
+    }
+
+    fn starts_recognised_token(c: char) -> bool {
+        Self::is_newline(c)
+            || Self::is_whitespace(c)
+            || SINGLE_CHAR_TOKENS.contains_key(&c)
+            || c == '"'
+            || Self::is_alpha(c)
+            || Self::is_digit(c)
     }
 
     fn create_token(&self, token_type: TokenType) -> Token<'a> {
@@ -202,7 +219,7 @@ impl<'a> Scanner<'a> {
 
     fn next_char(&mut self) -> char {
         let c = self.source[self.current_position..].chars().next().unwrap();
-        self.current_position = self.current_position + 1;
+        self.current_position = self.current_position + c.len_utf8();
         c
     }
 
@@ -211,5 +228,63 @@ impl<'a> Scanner<'a> {
             return '\0';
         }
         self.source[self.current_position..].chars().next().unwrap()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn types_and_lexemes(source: &str) -> Vec<(TokenType, &str)> {
+        scan(source)
+            .into_iter()
+            .filter(|t| t.token_type() != TokenType::Eof)
+            .map(|t| (t.token_type(), t.lexeme()))
+            .collect()
+    }
+
+    #[test]
+    fn consecutive_unrecognised_chars_form_a_single_token() {
+        assert_eq!(
+            types_and_lexemes("--i;"),
+            vec![
+                (TokenType::Unrecognised, "--"),
+                (TokenType::Identifier, "i"),
+                (TokenType::SemiColon, ";"),
+            ]
+        );
+    }
+
+    #[test]
+    fn unrecognised_token_stops_at_whitespace() {
+        assert_eq!(
+            types_and_lexemes("+ -"),
+            vec![
+                (TokenType::Unrecognised, "+"),
+                (TokenType::Unrecognised, "-"),
+            ]
+        );
+    }
+
+    #[test]
+    fn unrecognised_token_at_end_of_source() {
+        assert_eq!(
+            types_and_lexemes("i++"),
+            vec![
+                (TokenType::Identifier, "i"),
+                (TokenType::Unrecognised, "++"),
+            ]
+        );
+    }
+
+    #[test]
+    fn unrecognised_multibyte_chars() {
+        assert_eq!(
+            types_and_lexemes("£€x"),
+            vec![
+                (TokenType::Unrecognised, "£€"),
+                (TokenType::Identifier, "x"),
+            ]
+        );
     }
 }
