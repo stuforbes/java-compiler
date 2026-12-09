@@ -229,6 +229,12 @@ fn check_and_report_differences_in_expressions(
             check_and_report_difference(expected_name, actual_name, format!("{:}.name", name).as_str(), differences);
             check_and_report_difference(expected_type_def, actual_type_def, format!("{:}.type_def", name).as_str(), differences);
         }
+        (Expression::IntegerLiteral { value: expected_value }, Expression::IntegerLiteral { value: actual_value }) => {
+            check_and_report_difference(expected_value, actual_value, format!("{:}.value", name).as_str(), differences);
+        }
+        (Expression::BooleanLiteral { value: expected_value }, Expression::BooleanLiteral { value: actual_value }) => {
+            check_and_report_difference(expected_value, actual_value, format!("{:}.value", name).as_str(), differences);
+        }
         (
             Expression::ChildIdentifier {
                 parent: expected_parent,

@@ -58,13 +58,13 @@ fn should_build_method_with_string_variable_assignment() {
                 ),
                 Statement::new_expression_statement(
                     Expression::new_object_expression(
-                    Expression::new_static_identifier("System"),
-                    Expression::new_object_expression(
-                        Expression::new_static_identifier("out"),
-                        Expression::new_call(
-                            "println",
-                            vec![Expression::new_static_identifier("message")],
-                        )
+                        Expression::new_static_identifier("System"),
+                        Expression::new_object_expression(
+                            Expression::new_static_identifier("out"),
+                            Expression::new_call(
+                                "println",
+                                vec![Expression::new_static_identifier("message")],
+                            )
                         )
                     )
                 )
@@ -92,4 +92,29 @@ fn syntax_error_in_method_body_should_not_consume_closing_brace() {
     assert_eq!(1, syntax_errors.len());
     assert_eq!(3, syntax_errors[0].line());
     assert_eq!("Unexpected token", syntax_errors[0].message());
+}
+
+#[test]
+fn can_map_boolean_assignment() {
+    let source = r#"
+        public static void method() {
+            boolean value = true;
+        }
+    "#;
+
+    build_method_only_and_compare(
+        source,
+        AstMethod::new(
+            "method",
+            AstScope::Public,
+            false,
+            true,
+            "void",
+            false,
+            vec![],
+            vec![
+                Statement::new_var_assignment("value", Some("boolean"), false, Expression::new_boolean_literal(true))
+            ]
+        )
+    )
 }

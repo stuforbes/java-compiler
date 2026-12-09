@@ -121,7 +121,13 @@ impl ExpressionStructure {
             }
             ExpressionStructure::Identifier => {
                 let identifier = parser.consume_next_token_if_type(TokenType::Identifier)?;
-                Some(Expression::new_static_identifier(identifier.lexeme()))
+                if identifier.lexeme().eq("true") {
+                    Some(Expression::new_boolean_literal(true))
+                } else if identifier.lexeme().eq("false") {
+                    Some(Expression::new_boolean_literal(false))
+                } else {
+                    Some(Expression::new_static_identifier(identifier.lexeme()))
+                }
             }
             ExpressionStructure::StringLiteral => {
                 let token = parser.consume_next_token_if_type(TokenType::String)?;
