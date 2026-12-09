@@ -33,7 +33,7 @@ pub fn scan<'a>(source: &'a str) -> Vec<Token<'a>> {
     scanner.tokens()
 }
 
-pub struct Scanner<'a> {
+struct Scanner<'a> {
     source: &'a str,
     token_start: usize,
     current_position: usize,
@@ -43,7 +43,7 @@ pub struct Scanner<'a> {
 }
 
 impl<'a> Scanner<'a> {
-    pub fn for_source(source: &'a str) -> Self {
+    fn for_source(source: &'a str) -> Self {
         Self {
             source,
             token_start: 0,
@@ -53,7 +53,8 @@ impl<'a> Scanner<'a> {
             tokens: vec![],
         }
     }
-    pub fn scan_tokens(&mut self) {
+
+    fn scan_tokens(&mut self) {
         while !self.is_finished() {
             self.prepare_token_start();
 
@@ -62,7 +63,7 @@ impl<'a> Scanner<'a> {
         self.tokens.push(Token::empty(TokenType::Eof, self.current_position));
     }
 
-    pub fn tokens(self) -> Vec<Token<'a>> {
+    fn tokens(self) -> Vec<Token<'a>> {
         self.tokens
     }
 
