@@ -11,13 +11,13 @@ pub(super) fn from_call_expression(
     instructions: &mut Vec<Instruction>
 ) -> EmptyCompileResult {
     if compilation_context.has_scoped_object() {
-        from_call_expression_on_scoped_object(method_name, arguments, compilation_context, instructions)?
+        from_call_expression_on_scoped_object(method_name, arguments, compilation_context, instructions)
     } else {
-        from_call_expression_on_current_class(method_name, arguments, compilation_context, instructions)?
+        from_call_expression_on_current_class(method_name, arguments, compilation_context, instructions)
     }
 }
 
-fn from_call_expression_on_scoped_object(method_name: &str, arguments: &Vec<Expression>, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> Result<EmptyCompileResult, CompileError> {
+fn from_call_expression_on_scoped_object(method_name: &str, arguments: &Vec<Expression>, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> EmptyCompileResult {
     let class_path = compilation_context.scoped_class_path().unwrap();
     let class_id = compilation_context.scoped_class_id().unwrap();
 
@@ -36,10 +36,10 @@ fn from_call_expression_on_scoped_object(method_name: &str, arguments: &Vec<Expr
 
     instructions.push(Instruction::Invokevirtual(method_ref));
 
-    Ok(EMPTY_OK)
+    EMPTY_OK
 }
 
-fn from_call_expression_on_current_class(method_name: &str, arguments: &Vec<Expression>, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> Result<EmptyCompileResult, CompileError> {
+fn from_call_expression_on_current_class(method_name: &str, arguments: &Vec<Expression>, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> EmptyCompileResult {
     let class_path = compilation_context.this_class_path();
     let class_id = compilation_context.this_class_id();
 
@@ -64,7 +64,7 @@ fn from_call_expression_on_current_class(method_name: &str, arguments: &Vec<Expr
 
     instructions.push(Instruction::Invokestatic(method_ref));
 
-    Ok(EMPTY_OK)
+    EMPTY_OK
 }
 
 
