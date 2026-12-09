@@ -1,6 +1,5 @@
 use crate::ast::log::Log;
 use crate::ast::scanner::{Token, TokenType};
-use std::ops::Not;
 
 pub struct AstParser<'src> {
     tokens: Vec<Token<'src>>,
@@ -41,7 +40,7 @@ impl<'src> AstParser<'src> {
     pub(crate) fn commit(&mut self, log: &Log) {
         self.transaction_positions.pop();
         if self.position == self.tokens.len() {
-            println!("At end")
+            log.debug("Committed transaction. Parser is now at end")
         } else {
             log.debug(format!("Committed transaction. Position is now {:?}: {:?}", self.position, self.tokens[self.position]).as_str());
         }
