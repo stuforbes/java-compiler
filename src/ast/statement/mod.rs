@@ -16,8 +16,6 @@ where
     'src: 'token,
     'token: 'ast,
 {
-    parser.auto_commit(false);
-
     while parser.has_more_tokens() && parser.peek_next().token_type() != TokenType::RightBrace {
         log.debug("Attempting to find next statement");
         log.down();
@@ -38,8 +36,6 @@ where
             parser.commit(log);
         }
     }
-
-    parser.auto_commit(true);
 
     // ensure we haven't consumed any tokens in this failed attempt
     // TODO: Is this correct??
