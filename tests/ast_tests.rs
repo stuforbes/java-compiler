@@ -90,6 +90,6 @@ fn syntax_error_in_method_body_should_not_consume_closing_brace() {
     assert_eq!(vec!["first", "second"], method_names);
 
     assert_eq!(1, syntax_errors.len());
-    assert_eq!(1, syntax_errors[0].line());
+    assert_eq!(3, syntax_errors[0].line());
     assert_eq!("Unexpected token", syntax_errors[0].message());
 }

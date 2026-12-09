@@ -37,62 +37,70 @@ pub struct Token<'a> {
     literal: Option<Literal<'a>>,
     start: usize,
     end: usize,
+    line: u8,
 }
 
 impl<'a> Token<'a> {
-    pub fn empty(token_type: TokenType, position: usize) -> Self {
+    pub(crate) fn empty(token_type: TokenType, position: usize, line: u8) -> Self {
         Self {
             token_type,
             lexeme: None,
             literal: None,
             start: position,
             end: position,
+            line,
         }
     }
 
-    pub fn without_literal(token_type: TokenType, lexeme: &'a str, start: usize, end: usize) -> Self {
+    pub(crate) fn without_literal(token_type: TokenType, lexeme: &'a str, start: usize, end: usize, line: u8) -> Self {
         Self {
             token_type,
             lexeme: Some(lexeme),
             literal: None,
             start,
             end,
+            line,
         }
     }
 
-    pub fn with_literal(token_type: TokenType, lexeme: &'a str, literal: Literal<'a>, start: usize, end: usize) -> Self {
+    pub(crate) fn with_literal(token_type: TokenType, lexeme: &'a str, literal: Literal<'a>, start: usize, end: usize, line: u8) -> Self {
         Self {
             token_type,
             lexeme: Some(lexeme),
             literal: Some(literal),
             start,
             end,
+            line,
         }
     }
 
-    pub fn token_type(&self) -> TokenType {
+    pub(crate) fn token_type(&self) -> TokenType {
         self.token_type
     }
 
-    pub fn lexeme(&self) -> &'a str {
+    pub(crate) fn lexeme(&self) -> &'a str {
         match self.lexeme {
             Some(l) => l,
             None => panic!("Unavailable for token {:?}", self.token_type)
         }
     }
     
-    pub fn literal(&self) -> &Literal<'a> {
+    pub(crate) fn literal(&self) -> &Literal<'a> {
         match &self.literal {
             Some(l) => l,
             None => panic!("Unavailable for token {:?}", self.token_type)
         }
     }
     
-    pub fn start(&self) -> usize {
+    pub(crate) fn start(&self) -> usize {
         self.start
     }
 
-    pub fn end(&self) -> usize {
+    pub(crate) fn end(&self) -> usize {
         self.end
+    }
+
+    pub(crate) fn line(&self) -> u8 {
+        self.line
     }
 }

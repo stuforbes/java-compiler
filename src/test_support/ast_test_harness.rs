@@ -6,11 +6,7 @@ use crate::io::read_file;
 use crate::test_support::comparator::check_and_report_difference_option;
 use crate::test_support::{ComparisonResult, check_and_report_difference, check_and_report_difference_nested, do_comparison};
 
-const CLASS_WRAPPER: &str = r"
-    public class Simple {
-        %%
-    }
-";
+const CLASS_WRAPPER: &str = r"public class Simple {%%}";
 
 pub fn build_class_from_source_file_and_compare(file_path: &str, expected_class: AstClass) {
     let source = read_file(file_path);

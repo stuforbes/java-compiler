@@ -30,7 +30,7 @@ where
         } else {
             let token = parser.next_token();
 
-            syntax_errors.record(token.token_type(), 1, "Unexpected token".to_string());
+            syntax_errors.record(token.token_type(), token.line(), "Unexpected token".to_string());
             if token.token_type() != TokenType::SemiColon {
                 skip_to_end_of_statement(parser);
             }

@@ -38,7 +38,7 @@ struct Scanner<'a> {
     token_start: usize,
     current_position: usize,
     end: usize,
-    line: i32,
+    line: u8,
     tokens: Vec<Token<'a>>,
 }
 
@@ -60,7 +60,7 @@ impl<'a> Scanner<'a> {
 
             self.next_token();
         }
-        self.tokens.push(Token::empty(TokenType::Eof, self.current_position));
+        self.tokens.push(Token::empty(TokenType::Eof, self.current_position, self.line));
     }
 
     fn tokens(self) -> Vec<Token<'a>> {
@@ -114,6 +114,7 @@ impl<'a> Scanner<'a> {
             &self.source[self.token_start..self.current_position],
             self.token_start,
             self.current_position,
+            self.line,
         )
     }
 
@@ -124,6 +125,7 @@ impl<'a> Scanner<'a> {
             literal,
             self.token_start,
             self.current_position,
+            self.line,
         )
     }
 
