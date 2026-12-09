@@ -58,7 +58,7 @@ impl ExpressionStructure {
             }
             ExpressionStructure::ArrayAccess => {
                 let parent = ExpressionStructure::next_expression_from_parser_excluding(parser, ExpressionStructure::ArrayAccess, log)?;
-                parser.consume_next_token_if_type(TokenType::LeftSquareBracket);
+                parser.consume_next_token_if_type(TokenType::LeftSquareBracket)?;
 
                 let index = ExpressionStructure::next_expression_from_parser(parser, log)?;
                 parser.consume_next_token_if_type(TokenType::RightSquareBracket)?;

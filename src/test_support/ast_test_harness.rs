@@ -3,7 +3,6 @@ use crate::ast::{AstClass, AstMethod, AstParameter};
 use crate::ast::Statement;
 use crate::build_ast;
 use crate::io::read_file;
-use crate::test_support::comparator::check_and_report_difference_option;
 use crate::test_support::{ComparisonResult, check_and_report_difference, check_and_report_difference_nested, do_comparison};
 
 const CLASS_WRAPPER: &str = r"public class Simple {%%}";
@@ -175,7 +174,7 @@ fn check_and_report_differences_in_statements(
             check_and_report_difference(expected_name, actual_name, format!("{:}.name", name).as_str(), differences);
             check_and_report_difference(expected_var_type, actual_var_type, format!("{:}.var_type", name).as_str(), differences);
             check_and_report_difference(expected_is_final, actual_is_final, format!("{:}.is_final", name).as_str(), differences);
-            check_and_report_difference_option(expected_value, actual_value, format!("{:}.value", name).as_str(), differences, check_and_report_differences_in_expressions);
+            check_and_report_differences_in_expressions(expected_value, actual_value, format!("{:}.value", name).as_str(), differences);
         }
         (expected, actual) => differences.push(format!("{:} is different. Expected {:?} but was {:?}", name, expected, actual).to_string()),
     }

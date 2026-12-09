@@ -54,7 +54,7 @@ fn should_build_method_with_string_variable_assignment() {
                     "message",
                     Some("String"),
                     false,
-                    Some(Expression::new_string_literal("hello"))
+                    Expression::new_string_literal("hello")
                 ),
                 Statement::new_expression_statement(
                     Expression::new_object_expression(

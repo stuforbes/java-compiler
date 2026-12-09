@@ -50,7 +50,7 @@ impl StatementBuilder {
 
                 parser.consume_next_token_if_type(TokenType::Equal)?;
 
-                let statement = Statement::new_var_assignment(name.lexeme(), type_def, false, find_next_expression(parser, log));
+                let statement = Statement::new_var_assignment(name.lexeme(), type_def, false, find_next_expression(parser, log)?);
                 parser.consume_next_token_if_type(TokenType::SemiColon)?;
                 Some(statement)
             }
@@ -65,7 +65,7 @@ impl StatementBuilder {
                 parser.consume_next_token_if_type(TokenType::Return)?;
 
                 let statement = Statement::new_return_statement(find_next_expression(parser, log));
-                parser.consume_next_token_if_type(TokenType::SemiColon);
+                parser.consume_next_token_if_type(TokenType::SemiColon)?;
                 Some(statement)
             }
         }

@@ -66,6 +66,8 @@ where A: Debug,
     }
 }
 
+// Not used right now, but will make a comeback
+#[allow(dead_code)]
 pub fn check_and_report_difference_option<A, F>(
     expected_option: &Option<A>,
     actual_option: &Option<A>,
