@@ -1,4 +1,3 @@
-use std::io::Error;
 use crate::ast::SyntaxError;
 
 pub type CompileResult<T> = Result<T, CompileError>;
@@ -14,7 +13,10 @@ pub enum CompileError {
     UnknownClass(String),
     UnknownMethod { class: String, method: String },
     UnknownField { class: String, field: String },
-    ResolutionFailure
+    ResolutionFailure,
+    VariableAlreadyDefined(String),
+    UnknownVariable(String),
+    AssignmentToFinalVariable(String),
 }
 
 pub fn wrap<T>(result: ristretto_classfile::Result<T>) -> CompileResult<T> {

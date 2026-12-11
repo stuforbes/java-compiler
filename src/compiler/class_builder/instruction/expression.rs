@@ -16,7 +16,7 @@ pub(super) fn from_expression(expression: &Expression, compilation_context: &mut
         Expression::ArrayInitialisation { array_type, parameters } => from_array_initialisation(array_type, parameters, compilation_context, instructions),
         Expression::StringLiteral { value } => from_string_literal(value, compilation_context, instructions),
         Expression::IntegerLiteral { value } => from_integer_literal(*value, compilation_context, instructions),
-        Expression::BooleanLiteral { value } => todo!("Not supported boolean literal"),
+        Expression::BooleanLiteral { .. } => todo!("Not supported boolean literal"),
         Expression::StaticIdentifier { name } => from_static_identifier(name, compilation_context, instructions),
         Expression::ChildIdentifier { .. } => todo!("Not supported child identifier"),
         Expression::ObjectExpression { parent, child } => from_object_expression(parent, child, compilation_context, instructions),

@@ -10,6 +10,7 @@ lazy_static! {
         ("private", TokenType::Private),
         ("static", TokenType::Static),
         ("return", TokenType::Return),
+        ("final", TokenType::Final),
     ].into_iter().collect();
 
     static ref SINGLE_CHAR_TOKENS: HashMap<char, TokenType> = vec![

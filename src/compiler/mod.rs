@@ -1,7 +1,7 @@
 mod result;
 mod symbol_table;
 mod class_builder;
-mod context;
+pub(crate) mod context;
 
 use crate::ast::AstClass;
 use crate::compiler::class_builder::build_class_file;

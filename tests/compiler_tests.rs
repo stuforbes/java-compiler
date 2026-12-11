@@ -2,6 +2,7 @@ use java_compiler::compiler::CompileError;
 use java_compiler::test_support::{compile_source_and_assert_output_is, compile_source_expecting_error};
 
 #[cfg(test)]
+#[allow(dead_code)]
 mod tests {
     use super::*;
     use std::io::Write;
@@ -51,5 +52,25 @@ mod tests {
     #[test]
     fn should_fail_to_compile_method_with_unknown_parameter_type() {
         compile_source_expecting_error("samples/UnknownParameterType.java", CompileError::UnknownClass("NoSuchType".to_string()));
+    }
+
+    #[test]
+    fn should_compile_variable_reassignment() {
+        compile_source_and_assert_output_is("samples/VariableReassignment.java", "VariableReassignment", "second value");
+    }
+
+    #[test]
+    fn should_fail_to_compile_variable_redeclared_in_same_scope() {
+        compile_source_expecting_error("samples/VariableRedeclaration.java", CompileError::VariableAlreadyDefined("message".to_string()));
+    }
+
+    #[test]
+    fn should_fail_to_compile_assignment_to_undeclared_variable() {
+        compile_source_expecting_error("samples/AssignmentToUndeclaredVariable.java", CompileError::UnknownVariable("message".to_string()));
+    }
+
+    #[test]
+    fn should_fail_to_compile_reassignment_of_final_variable() {
+        compile_source_expecting_error("samples/FinalVariableReassignment.java", CompileError::AssignmentToFinalVariable("message".to_string()));
     }
 }

@@ -21,7 +21,7 @@ pub(super) use syntax_errors::SyntaxError;
 
 use crate::ast::scanner::{Token, TokenType};
 
-pub(super) struct AstResult<'a> {
+pub(crate) struct AstResult<'a> {
     class: AstClass<'a>,
     syntax_errors: Vec<SyntaxError>,
 }
@@ -45,7 +45,7 @@ impl <'a> AstResult<'a> {
 }
 
 #[allow(clippy::needless_lifetimes)]
-pub fn build_ast<'a>(source: &'a str) -> AstResult<'a> {
+pub(super) fn build_ast<'a>(source: &'a str) -> AstResult<'a> {
     let tokens = scanner::scan(source);
     to_ast(tokens)
 }

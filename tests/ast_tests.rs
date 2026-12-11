@@ -1,4 +1,4 @@
-use java_compiler::ast::{build_ast, Expression};
+use java_compiler::ast::Expression;
 use java_compiler::ast::{AstClass, AstMethod, AstParameter, AstScope};
 use java_compiler::ast::Statement;
 use java_compiler::test_support::{build_class_from_source_file_and_compare, build_method_only_and_compare, build_ast_class};
@@ -117,4 +117,25 @@ fn can_map_boolean_assignment() {
             ]
         )
     )
+}
+
+#[test]
+fn should_build_final_variable_declaration() {
+    build_method_only_and_compare(
+        r#"
+        public static void main(String[] args) {
+            final String message = "hello";
+        }
+        "#,
+        AstMethod::new(
+            "main",
+            AstScope::Public,
+            false,
+            true,
+            "void",
+            false,
+            vec![AstParameter::new("args", "String", false)],
+            vec![Statement::new_var_assignment("message", Some("String"), true, Expression::new_string_literal("hello"))],
+        ),
+    );
 }

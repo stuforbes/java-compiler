@@ -32,6 +32,8 @@ impl CompilationContext {
         self.this_class = Some(ObjectReference { class_path, class_id });
     }
 
+    // TODO: still needed?
+    #[allow(dead_code)]
     pub(in crate::compiler) fn register_method(&mut self, method_name: String, return_data_type: DataType, parameters: Vec<DataType>) {
         self.symbol_table.register_method(
             method_name,
@@ -43,7 +45,7 @@ impl CompilationContext {
     pub(in crate::compiler) fn add_class(&mut self, class_name: &str) -> ristretto_classfile::Result<u16> {
         self.constant_pool.add_class(class_name)
     }
-    
+
     pub(in crate::compiler) fn symbol_table(&self) -> &SymbolTable {
         &self.symbol_table
     }
@@ -58,6 +60,10 @@ impl CompilationContext {
 
     pub(in crate::compiler) fn class_loader_mut(&mut self) -> &mut ClassLoader {
         &mut self.class_loader
+    }
+    
+    pub(in crate::compiler) fn stack(&self) -> &StateStack {
+        &self.stack
     }
 
     pub(in crate::compiler) fn stack_mut(&mut self) -> &mut StateStack {

@@ -47,7 +47,7 @@ pub fn build_method(
         attributes: vec![Code {
             name_index: main_method_code,
             max_stack,
-            max_locals: num_method_arguments + num_fields_in_stack,
+            max_locals: num_method_arguments + num_fields_in_stack as u16,
             code: instructions,
             exception_table: vec![],
             attributes: vec![],

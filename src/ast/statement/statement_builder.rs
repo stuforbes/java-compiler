@@ -41,6 +41,8 @@ impl StatementBuilder {
     {
         match self {
             StatementBuilder::Assignment => {
+                let is_final = parser.consume_next_token_if_type(TokenType::Final).is_some();
+
                 let mut name = parser.consume_next_token_if_type(TokenType::Identifier)?;
                 let mut type_def = None;
                 if parser.is_next_token(TokenType::Identifier) {
@@ -50,7 +52,7 @@ impl StatementBuilder {
 
                 parser.consume_next_token_if_type(TokenType::Equal)?;
 
-                let statement = Statement::new_var_assignment(name.lexeme(), type_def, false, find_next_expression(parser, log)?);
+                let statement = Statement::new_var_assignment(name.lexeme(), type_def, is_final, find_next_expression(parser, log)?);
                 parser.consume_next_token_if_type(TokenType::SemiColon)?;
                 Some(statement)
             }

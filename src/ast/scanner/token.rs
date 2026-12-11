@@ -8,6 +8,7 @@ pub enum TokenType {
     Private,
     Static,
     Return,
+    Final,
 
     // Single character tokens
     LeftParen,
@@ -34,6 +35,7 @@ pub enum TokenType {
 }
 
 #[derive(Debug, Copy, Clone)]
+#[allow(dead_code)]
 pub struct Token<'a> {
     token_type: TokenType,
     lexeme: Option<&'a str>,
@@ -43,6 +45,7 @@ pub struct Token<'a> {
     line: u8,
 }
 
+#[allow(dead_code)]
 impl<'a> Token<'a> {
     pub(crate) fn empty(token_type: TokenType, position: usize, line: u8) -> Self {
         Self {
