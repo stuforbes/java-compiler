@@ -32,8 +32,8 @@ fn should_resolve_variables_in_child_layer_to_their_own_slots() {
     stack.new_layer();
     stack.push("inner", false);
 
-    assert_eq!(1, stack.get("outer"));
-    assert_eq!(2, stack.get("inner"));
+    assert_eq!(1, stack.find("outer").unwrap().0);
+    assert_eq!(2, stack.find("inner").unwrap().0);
 }
 
 #[test]

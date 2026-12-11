@@ -25,24 +25,15 @@ impl StateStack {
         self.top.borrow_mut().push(name.to_string(), is_final)
     }
 
-    pub fn contains(&self, name: &str) -> bool {
-        self.top.borrow().contains(name)
+    pub fn find(&self, name: &str) -> Option<(u8, bool)> {
+        self.top.borrow().find_optional(name)
     }
 
-    pub fn is_final(&self, name: &str) -> bool {
-        self.top.borrow().is_final(name)
-    }
-
-    pub fn get(&self, name: &str) -> u8 {
-        self.top.borrow().get(name)
-    }
-    
     pub fn count(&self) -> u8 {
         self.top.borrow().count()
     }
 }
 
-#[derive(PartialOrd, PartialEq)]
 struct LocalVariable {
     name: String,
     is_final: bool,
@@ -60,14 +51,14 @@ impl Layer {
 
     fn new_leaf(parent: Rc<RefCell<Layer>>) -> Rc<RefCell<Self>> {
         let start_index = {
-            let parent_layer = &parent.borrow();
+            let parent_layer = parent.borrow();
             parent_layer.start_index + parent_layer.data.len() as u8
         };
 
         Rc::new(RefCell::new(Self {
             data: vec![],
             parent: Some(parent),
-            start_index: start_index
+            start_index
         }))
     }
 
@@ -76,32 +67,18 @@ impl Layer {
         self.start_index + self.data.len() as u8
     }
 
-    fn contains(&self, name: &str) -> bool {
-        self.find_optional(name).is_some()
-    }
-
-    fn is_final(&self, name: &str) -> bool {
-        self.find(name).1
-    }
-
-    fn get(&self, name: &str) -> u8 {
-        self.find(name).0
-    }
-    
-    fn count(&self) -> u8 {
-        self.start_index + self.data.len() as u8
-    }
-
-    fn find_optional(&self, name: &str) -> Option<(u8, bool)> {
+    pub fn find_optional(&self, name: &str) -> Option<(u8, bool)> {
         if let Some(position) = self.data.iter().position(|v| v.name == name) {
+            // TODO: +1 here only works as we have a single parameter in the top level (root) of all
+            // state stacks right now (the args param in our main method).
+            // All unit tests have a main(String[] args) entry point. In the real world, the top-level could be any number
             let slot = self.start_index + position as u8 + 1;   // +1: slot 0 is `args`
             return Some((slot, self.data[position].is_final));
         }
         self.parent.as_ref().and_then(|p| p.borrow().find_optional(name))
     }
 
-    fn find(&self, name: &str) -> (u8, bool) {
-        self.find_optional(name)
-            .expect(format!("Could not find variable {} in stack", name).as_str())
+    fn count(&self) -> u8 {
+        self.start_index + self.data.len() as u8
     }
 }

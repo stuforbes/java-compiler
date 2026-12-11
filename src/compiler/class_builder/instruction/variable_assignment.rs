@@ -1,4 +1,3 @@
-use std::ops::Not;
 use crate::ast::Expression;
 use crate::compiler::class_builder::instruction::expression::from_expression;
 use crate::compiler::result::EMPTY_OK;
@@ -28,8 +27,9 @@ fn from_variable_declaration_and_assignment(
     compilation_context: &mut CompilationContext,
     instructions: &mut Vec<Instruction>
 ) -> EmptyCompileResult {
+    let existing_stack_entry = compilation_context.stack().find(name);
 
-    if compilation_context.stack().contains(name) {
+    if existing_stack_entry.is_some() {
         return Err(CompileError::VariableAlreadyDefined(name.to_string()))
     }
 
@@ -45,14 +45,16 @@ fn from_variable_reassignment(
     instructions: &mut Vec<Instruction>
 ) -> EmptyCompileResult {
 
-    if compilation_context.stack().contains(name).not() {
+    let existing_stack_entry = compilation_context.stack().find(name);
+
+    if existing_stack_entry.is_none() {
         return Err(CompileError::UnknownVariable(name.to_string()))
     }
-    if compilation_context.stack().is_final(name) { 
+    if existing_stack_entry.unwrap().1 { 
         return Err(CompileError::AssignmentToFinalVariable(name.to_string()))
     }
 
-    let id = compilation_context.stack().get(name);
+    let id = existing_stack_entry.unwrap().0;
     instructions.push(Instruction::Astore(id));
 
     EMPTY_OK

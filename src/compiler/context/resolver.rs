@@ -18,8 +18,9 @@ pub struct Resolver;
 
 impl Resolver {
     pub fn resolve_unscoped<'a>(&mut self, name: &str, stack: &StateStack, class_loader: &'a mut ClassLoader) -> CompileResult<ResolvedEntity> {
-        if stack.contains(name) {
-            return Ok(ResolvedEntity::VariableOnStack(stack.get(name)));
+        let stack_item = stack.find(name);
+        if stack_item.is_some() {
+            return Ok(ResolvedEntity::VariableOnStack(stack_item.unwrap().0));
         }
         if let Some(class) = class_loader.load(name) {
             return Ok(ResolvedEntity::StaticClass(class.path().to_string()));
