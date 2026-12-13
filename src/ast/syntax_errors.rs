@@ -9,9 +9,9 @@ impl SyntaxErrors {
         Self { syntax_errors: RefCell::new(vec![]) }
     }
     
-    pub(super) fn record(&self, token_type: TokenType, line: u8, message: String) {
+    pub(super) fn record(&self, token: String, line: u8, message: String) {
         self.syntax_errors.borrow_mut().push(
-            SyntaxError { token_type, line, message }
+            SyntaxError { token, line, message }
         )
     }
 
@@ -23,14 +23,14 @@ impl SyntaxErrors {
 #[allow(dead_code)]
 #[derive(Debug, PartialEq)]
 pub struct SyntaxError {
-    token_type: TokenType,
+    token: String,
     line: u8,
     message: String,
 }
 
 impl SyntaxError {
-    pub fn token_type(&self) -> TokenType {
-        self.token_type
+    pub fn token(&self) -> &str {
+        self.token.as_str()
     }
 
     pub fn line(&self) -> u8 {

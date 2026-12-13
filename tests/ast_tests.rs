@@ -1,7 +1,7 @@
 use java_compiler::ast::Expression;
-use java_compiler::ast::{AstClass, AstMethod, AstParameter, AstScope};
 use java_compiler::ast::Statement;
-use java_compiler::test_support::{build_class_from_source_file_and_compare, build_method_only_and_compare, build_ast_class};
+use java_compiler::ast::{AstClass, AstMethod, AstParameter, AstScope};
+use java_compiler::test_support::{build_ast_class, build_class_from_source_file_and_compare, build_method_only_and_compare};
 
 #[test]
 fn should_build_simple_ast() {
@@ -50,24 +50,14 @@ fn should_build_method_with_string_variable_assignment() {
             false,
             vec![AstParameter::new("args", "String", false)],
             vec![
-                Statement::new_var_assignment(
-                    "message",
-                    Some("String"),
-                    false,
-                    Expression::new_string_literal("hello")
-                ),
-                Statement::new_expression_statement(
+                Statement::new_var_assignment("message", Some("String"), false, Expression::new_string_literal("hello")),
+                Statement::new_expression_statement(Expression::new_object_expression(
+                    Expression::new_static_identifier("System"),
                     Expression::new_object_expression(
-                        Expression::new_static_identifier("System"),
-                        Expression::new_object_expression(
-                            Expression::new_static_identifier("out"),
-                            Expression::new_call(
-                                "println",
-                                vec![Expression::new_static_identifier("message")],
-                            )
-                        )
-                    )
-                )
+                        Expression::new_static_identifier("out"),
+                        Expression::new_call("println", vec![Expression::new_static_identifier("message")]),
+                    ),
+                )),
             ],
         ),
     );
@@ -112,10 +102,13 @@ fn can_map_boolean_assignment() {
             "void",
             false,
             vec![],
-            vec![
-                Statement::new_var_assignment("value", Some("boolean"), false, Expression::new_boolean_literal(true))
-            ]
-        )
+            vec![Statement::new_var_assignment(
+                "value",
+                Some("boolean"),
+                false,
+                Expression::new_boolean_literal(true),
+            )],
+        ),
     )
 }
 
@@ -135,7 +128,27 @@ fn should_build_final_variable_declaration() {
             "void",
             false,
             vec![AstParameter::new("args", "String", false)],
-            vec![Statement::new_var_assignment("message", Some("String"), true, Expression::new_string_literal("hello"))],
+            vec![Statement::new_var_assignment(
+                "message",
+                Some("String"),
+                true,
+                Expression::new_string_literal("hello"),
+            )],
         ),
     );
+}
+
+#[test]
+fn should_raise_syntax_error_if_final_variable_declared_without_type() {
+    let source = r#"
+        public static void first() {
+            final message = "a message";
+        }
+    "#;
+    let (_, syntax_errors) = build_ast_class(source);
+
+    assert_eq!(1, syntax_errors.len());
+    assert_eq!(3, syntax_errors[0].line());
+    assert_eq!("Unexpected token", syntax_errors[0].message());
+    assert_eq!("final", syntax_errors[0].token());
 }
