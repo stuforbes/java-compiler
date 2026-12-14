@@ -22,6 +22,11 @@ pub fn build_method(
     let main_method_code = wrap(compilation_context.constant_pool_mut().add_utf8("Code"))?;
 
     compilation_context.stack_mut().new_layer();
+
+    for param in ast_method.parameters() {
+        compilation_context.stack_mut().push(param.param_name(), false); // TODO: final parameters
+    }
+
     let mut instructions: Vec<Instruction> = vec![];
     build_instructions(ast_method, compilation_context, &mut instructions)?;
 
@@ -37,9 +42,6 @@ pub fn build_method(
         .method_named(&ast_method.name().to_string())
         .descriptor();
 
-    // TODO: multiple method arguments. Currently, only main() is supported, with `args` parameter
-    let num_method_arguments: u16 = 1;
-
     Ok(Method {
         access_flags: method_access_flags,
         name_index: wrap(compilation_context.constant_pool_mut().add_utf8(ast_method.name()))?,
@@ -47,7 +49,7 @@ pub fn build_method(
         attributes: vec![Code {
             name_index: main_method_code,
             max_stack,
-            max_locals: num_method_arguments + num_fields_in_stack as u16,
+            max_locals: num_fields_in_stack as u16,
             code: instructions,
             exception_table: vec![],
             attributes: vec![],

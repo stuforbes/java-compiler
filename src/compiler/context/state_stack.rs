@@ -46,7 +46,11 @@ struct Layer {
 }
 impl Layer {
     fn new_root() -> Rc<RefCell<Self>> {
-        Rc::new(RefCell::new(Self { data: vec![], parent: None, start_index: 0 }))
+        Rc::new(RefCell::new(Self {
+            data: vec![],
+            parent: None,
+            start_index: 0,
+        }))
     }
 
     fn new_leaf(parent: Rc<RefCell<Layer>>) -> Rc<RefCell<Self>> {
@@ -58,21 +62,19 @@ impl Layer {
         Rc::new(RefCell::new(Self {
             data: vec![],
             parent: Some(parent),
-            start_index
+            start_index,
         }))
     }
 
     fn push(&mut self, name: String, is_final: bool) -> u8 {
-        self.data.push(LocalVariable { name, is_final });
-        self.start_index + self.data.len() as u8
+        let slot = self.start_index + self.data.len() as u8; // read len first
+        self.data.push(LocalVariable { name, is_final }); // then push
+        slot
     }
 
     pub fn find_optional(&self, name: &str) -> Option<(u8, bool)> {
         if let Some(position) = self.data.iter().position(|v| v.name == name) {
-            // TODO: +1 here only works as we have a single parameter in the top level (root) of all
-            // state stacks right now (the args param in our main method).
-            // All unit tests have a main(String[] args) entry point. In the real world, the top-level could be any number
-            let slot = self.start_index + position as u8 + 1;   // +1: slot 0 is `args`
+            let slot = self.start_index + position as u8;
             return Some((slot, self.data[position].is_final));
         }
         self.parent.as_ref().and_then(|p| p.borrow().find_optional(name))

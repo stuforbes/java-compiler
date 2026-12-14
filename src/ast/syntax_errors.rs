@@ -1,4 +1,3 @@
-use crate::ast::scanner::TokenType;
 use std::cell::RefCell;
 
 pub(super) struct SyntaxErrors {

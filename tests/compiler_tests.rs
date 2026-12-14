@@ -1,7 +1,6 @@
 use java_compiler::compiler::CompileError;
 use java_compiler::test_support::{compile_source_and_assert_output_is, compile_source_expecting_error};
 
-#[cfg(test)]
 #[allow(dead_code)]
 mod tests {
     use super::*;
