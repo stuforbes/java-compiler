@@ -64,7 +64,7 @@ mod tests {
         stack.new_layer();
 
         assert_eq!(0, stack.push("a", false, DataType::DoublePrimitive));  // double a -> slots 0, 1
-        assert_eq!(2, stack.push("b", false, DataType::Object("java/lang/Object".to_string())));  // String b -> slot 2
+        assert_eq!(2, stack.push("b", false, DataType::Object("java/lang/String".to_string())));  // String b -> slot 2
     }
 
     #[test]

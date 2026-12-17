@@ -43,11 +43,9 @@ struct LocalVariable {
     data_type: DataType,
 }
 
-#[allow(dead_code)]
 struct Layer {
     data: Vec<LocalVariable>,
     parent: Option<Rc<RefCell<Layer>>>,
-    start_index: u8,
     next_slot: u8,
 }
 impl Layer {
@@ -55,7 +53,6 @@ impl Layer {
         Rc::new(RefCell::new(Self {
             data: vec![],
             parent: None,
-            start_index: 0,
             next_slot: 0,
         }))
     }
@@ -66,7 +63,6 @@ impl Layer {
         Rc::new(RefCell::new(Self {
             data: vec![],
             parent: Some(parent),
-            start_index,
             next_slot: start_index,
         }))
     }
@@ -74,7 +70,7 @@ impl Layer {
     fn push(&mut self, name: String, is_final: bool, data_type: DataType) -> u8 {
         let slot = self.next_slot;
         self.next_slot += slot_width(&data_type);
-        self.data.push(LocalVariable { name, is_final, slot, data_type }); // then push
+        self.data.push(LocalVariable { name, is_final, slot, data_type });
         slot
     }
 
