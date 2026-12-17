@@ -1,6 +1,7 @@
 use crate::compiler::context::resolver::{ResolvedEntity, Resolver};
 use crate::compiler::context::state_stack::StateStack;
-use crate::compiler::symbol_table::{DataType, SymbolTable};
+use crate::compiler::data_type::DataType;
+use crate::compiler::symbol_table::SymbolTable;
 use crate::compiler::{CompileResult, ObjectReference};
 use crate::java::ClassLoader;
 use ristretto_classfile::ConstantPool;

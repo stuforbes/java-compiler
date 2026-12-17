@@ -1,9 +1,9 @@
 mod builder;
 
 use std::collections::HashMap;
-use std::rc::Rc;
 
 pub(super) use builder::build_symbol_table_for_class;
+use crate::compiler::data_type::DataType;
 
 #[allow(dead_code)]
 pub struct SymbolTable {
@@ -73,40 +73,3 @@ impl MethodSymbol {
     }
 }
 
-pub enum DataType {
-    BooleanPrimitive,
-    BytePrimitive,
-    CharPrimitive,
-    DoublePrimitive,
-    FloatPrimitive,
-    IntPrimitive,
-    LongPrimitive,
-    ShortPrimitive,
-    Void,
-    Object(String),
-    Array(Rc<DataType>),
-}
-impl DataType {
-    fn print_descriptor(&self, output: &mut String) {
-        match self {
-            DataType::BooleanPrimitive => output.push('Z'),
-            DataType::BytePrimitive => output.push('B'),
-            DataType::CharPrimitive => output.push('C'),
-            DataType::DoublePrimitive => output.push('D'),
-            DataType::FloatPrimitive => output.push('F'),
-            DataType::IntPrimitive => output.push('I'),
-            DataType::LongPrimitive => output.push('J'),
-            DataType::ShortPrimitive => output.push('S'),
-            DataType::Void => output.push('V'),
-            DataType::Object(path) => {
-                output.push('L');
-                output.push_str(path.replace('.', "/").as_str());
-                output.push(';');
-            },
-            DataType::Array(delegate) => {
-                output.push('[');
-                delegate.print_descriptor(output);
-            }
-        }
-    }
-}

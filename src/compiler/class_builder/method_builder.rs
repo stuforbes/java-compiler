@@ -5,6 +5,7 @@ use crate::compiler::{CompilationContext, EmptyCompileResult};
 use ristretto_classfile::attributes::Attribute::Code;
 use ristretto_classfile::attributes::{Instruction, MaxStack};
 use ristretto_classfile::{Method, MethodAccessFlags};
+use crate::compiler::data_type::map_data_type;
 
 pub fn build_method(
     ast_method: &AstMethod,
@@ -24,7 +25,8 @@ pub fn build_method(
     compilation_context.stack_mut().new_layer();
 
     for param in ast_method.parameters() {
-        compilation_context.stack_mut().push(param.param_name(), false); // TODO: final parameters
+        let data_type = map_data_type(param.param_type(), param.is_array(), compilation_context.class_loader_mut())?;
+        compilation_context.stack_mut().push(param.param_name(), false, data_type); // TODO: final parameters
     }
 
     let mut instructions: Vec<Instruction> = vec![];

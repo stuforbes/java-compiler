@@ -1,5 +1,6 @@
 use std::cell::RefCell;
 use std::rc::Rc;
+use crate::compiler::DataType;
 
 pub struct StateStack {
     top: Rc<RefCell<Layer>>,
@@ -21,8 +22,8 @@ impl StateStack {
         self.top = parent;
     }
 
-    pub fn push(&mut self, name: &str, is_final: bool) -> u8 {
-        self.top.borrow_mut().push(name.to_string(), is_final)
+    pub fn push(&mut self, name: &str, is_final: bool, data_type: DataType) -> u8 {
+        self.top.borrow_mut().push(name.to_string(), is_final, data_type)
     }
 
     pub fn find(&self, name: &str) -> Option<(u8, bool)> {
@@ -34,15 +35,20 @@ impl StateStack {
     }
 }
 
+#[allow(dead_code)]
 struct LocalVariable {
     name: String,
     is_final: bool,
+    slot: u8,
+    data_type: DataType,
 }
 
+#[allow(dead_code)]
 struct Layer {
     data: Vec<LocalVariable>,
     parent: Option<Rc<RefCell<Layer>>>,
     start_index: u8,
+    next_slot: u8,
 }
 impl Layer {
     fn new_root() -> Rc<RefCell<Self>> {
@@ -50,37 +56,43 @@ impl Layer {
             data: vec![],
             parent: None,
             start_index: 0,
+            next_slot: 0,
         }))
     }
 
     fn new_leaf(parent: Rc<RefCell<Layer>>) -> Rc<RefCell<Self>> {
-        let start_index = {
-            let parent_layer = parent.borrow();
-            parent_layer.start_index + parent_layer.data.len() as u8
-        };
+        let start_index = parent.borrow().next_slot;
 
         Rc::new(RefCell::new(Self {
             data: vec![],
             parent: Some(parent),
             start_index,
+            next_slot: start_index,
         }))
     }
 
-    fn push(&mut self, name: String, is_final: bool) -> u8 {
-        let slot = self.start_index + self.data.len() as u8; // read len first
-        self.data.push(LocalVariable { name, is_final }); // then push
+    fn push(&mut self, name: String, is_final: bool, data_type: DataType) -> u8 {
+        let slot = self.next_slot;
+        self.next_slot += slot_width(&data_type);
+        self.data.push(LocalVariable { name, is_final, slot, data_type }); // then push
         slot
     }
 
     pub fn find_optional(&self, name: &str) -> Option<(u8, bool)> {
-        if let Some(position) = self.data.iter().position(|v| v.name == name) {
-            let slot = self.start_index + position as u8;
-            return Some((slot, self.data[position].is_final));
+        if let Some(var) = self.data.iter().find(|var| var.name == name) {
+            return Some((var.slot, var.is_final))
         }
         self.parent.as_ref().and_then(|p| p.borrow().find_optional(name))
     }
 
     fn count(&self) -> u8 {
-        self.start_index + self.data.len() as u8
+        self.next_slot
+    }
+}
+
+fn slot_width(data_type: &DataType) -> u8 {
+    match data_type {
+        DataType::DoublePrimitive | DataType::LongPrimitive => 2,
+        _ => 1,
     }
 }
