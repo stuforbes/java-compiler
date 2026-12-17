@@ -13,7 +13,7 @@ pub(super) fn map_data_type(string: &str, is_array: bool, class_loader: &mut Cla
 
 fn map_data_type_inner(string: &str, class_loader: &mut ClassLoader) -> CompileResult<DataType> {
     Ok(match string {
-        "bool" => DataType::BooleanPrimitive,
+        "boolean" => DataType::BooleanPrimitive,
         "byte" => DataType::BytePrimitive,
         "char" => DataType::CharPrimitive,
         "double" => DataType::DoublePrimitive,
