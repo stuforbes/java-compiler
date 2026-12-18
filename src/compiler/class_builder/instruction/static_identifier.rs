@@ -2,13 +2,14 @@ use crate::compiler::context::ResolvedEntity::{StaticClass, StaticFieldReference
 use crate::compiler::result::EMPTY_OK;
 use crate::compiler::{CompilationContext, CompileResult, EmptyCompileResult, wrap};
 use ristretto_classfile::attributes::Instruction;
+use crate::compiler::class_builder::local_variable::load_local;
 
 pub(super) fn from_static_identifier(name: &str, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> EmptyCompileResult {
     let resolved = compilation_context.resolve(name)?;
 
     match resolved {
-        VariableOnStack(stack_index) => {
-            instructions.push(Instruction::Aload(stack_index))
+        VariableOnStack {id, data_type} => {
+            instructions.push(load_local(id, &data_type)?)
         },
         StaticClass(class_path) => {
             let class_descriptor = class_path.replace('.', "/");

@@ -3,6 +3,7 @@ use crate::compiler::class_builder::instruction::expression::from_expression;
 use crate::compiler::result::EMPTY_OK;
 use crate::compiler::{CompilationContext, CompileError, EmptyCompileResult};
 use ristretto_classfile::attributes::Instruction;
+use crate::compiler::class_builder::local_variable::store_local;
 use crate::compiler::data_type::map_data_type;
 
 pub(super) fn from_variable_assignment(
@@ -40,8 +41,8 @@ fn from_variable_declaration_and_assignment(
     }
 
     let data_type = map_data_type(var_type, is_array, compilation_context.class_loader_mut())?;
-    let id = compilation_context.stack_mut().push(name, is_final, data_type);
-    instructions.push(Instruction::Astore(id));
+    let id = compilation_context.stack_mut().push(name, is_final, data_type.clone());
+    instructions.push(store_local(id, &data_type)?);
 
     EMPTY_OK
 }
@@ -57,13 +58,13 @@ fn from_variable_reassignment(
     if existing_stack_entry.is_none() {
         return Err(CompileError::UnknownVariable(name.to_string()))
     }
-    if existing_stack_entry.unwrap().1 {
+
+    let (id, data_type, is_final) = existing_stack_entry.unwrap();
+    if is_final {
         return Err(CompileError::AssignmentToFinalVariable(name.to_string()))
     }
 
-    let id = existing_stack_entry.unwrap().0;
-    instructions.push(Instruction::Astore(id));
+    instructions.push(store_local(id, &data_type)?);
 
     EMPTY_OK
-
 }

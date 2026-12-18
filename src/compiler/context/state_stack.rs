@@ -26,7 +26,7 @@ impl StateStack {
         self.top.borrow_mut().push(name.to_string(), is_final, data_type)
     }
 
-    pub fn find(&self, name: &str) -> Option<(u8, bool)> {
+    pub fn find(&self, name: &str) -> Option<(u8, DataType, bool)> {
         self.top.borrow().find_optional(name)
     }
 
@@ -74,9 +74,9 @@ impl Layer {
         slot
     }
 
-    pub fn find_optional(&self, name: &str) -> Option<(u8, bool)> {
+    pub fn find_optional(&self, name: &str) -> Option<(u8, DataType, bool)> {
         if let Some(var) = self.data.iter().find(|var| var.name == name) {
-            return Some((var.slot, var.is_final))
+            return Some((var.slot, var.data_type.clone(), var.is_final))
         }
         self.parent.as_ref().and_then(|p| p.borrow().find_optional(name))
     }

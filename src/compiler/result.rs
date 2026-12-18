@@ -17,6 +17,7 @@ pub enum CompileError {
     VariableAlreadyDefined(String),
     UnknownVariable(String),
     AssignmentToFinalVariable(String),
+    VoidAssignment,
 }
 
 pub fn wrap<T>(result: ristretto_classfile::Result<T>) -> CompileResult<T> {

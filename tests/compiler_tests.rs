@@ -79,7 +79,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "locals are always stored and loaded with Astore/Aload, so the JVM rejects ints with a VerifyError"]
     fn should_compile_int_variable() {
         compile_source_and_assert_output_is("samples/IntVariable.java", "IntVariable", "an int variable");
     }

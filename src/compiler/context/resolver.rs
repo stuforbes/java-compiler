@@ -1,10 +1,10 @@
 use crate::compiler::context::state_stack::StateStack;
-use crate::compiler::{CompileError, CompileResult};
+use crate::compiler::{CompileError, CompileResult, DataType};
 use crate::java::ClassLoader;
 use crate::java::class::JavaClass;
 
 pub enum ResolvedEntity {
-    VariableOnStack(u8),
+    VariableOnStack { id: u8, data_type: DataType },
     StaticClass(String),
     StaticFieldReference {
         parent_id: u16,
@@ -18,9 +18,8 @@ pub struct Resolver;
 
 impl Resolver {
     pub fn resolve_unscoped<'a>(&mut self, name: &str, stack: &StateStack, class_loader: &'a mut ClassLoader) -> CompileResult<ResolvedEntity> {
-        let stack_item = stack.find(name);
-        if stack_item.is_some() {
-            return Ok(ResolvedEntity::VariableOnStack(stack_item.unwrap().0));
+        if let Some((id, data_type, _)) = stack.find(name) {
+            return Ok(ResolvedEntity::VariableOnStack{ id, data_type });
         }
         if let Some(class) = class_loader.load(name) {
             return Ok(ResolvedEntity::StaticClass(class.path().to_string()));
