@@ -84,20 +84,13 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "locals are always stored and loaded with Astore/Aload, so the JVM rejects primitives with a VerifyError"]
     fn should_compile_primitive_parameters_copied_to_locals() {
         // aMethod is never called, but the JVM verifies every method when the class loads.
-        // Covers Iload/Istore (byte, char, short, int), Lload/Lstore, Fload/Fstore and Dload/Dstore,
-        // with long and double taking two slots each.
         compile_source_and_assert_output_is("samples/PrimitiveParameterCopies.java", "PrimitiveParameterCopies", "primitive parameters copied to locals");
     }
 
     #[test]
-    #[ignore = "array local declarations panic in the parser, and the compiler records them with is_array = false"]
     fn should_compile_int_array_variable() {
-        // An int[] must be stored with Astore. If is_array is dropped, it is recorded as an int,
-        // which breaks once stores are chosen by type (Istore). Avoids reading an element, as
-        // array access always uses Aaload today.
         compile_source_and_assert_output_is("samples/IntArrayVariable.java", "IntArrayVariable", "an int array variable");
     }
 }

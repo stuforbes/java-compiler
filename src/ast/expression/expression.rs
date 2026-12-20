@@ -92,7 +92,7 @@ impl<'ast> Expression<'ast> {
     pub fn new_boolean_literal(value: bool) -> Expression<'ast> {
         Self::BooleanLiteral { value }
     }
-    
+
     pub fn new_variable(name: &'ast str, type_def: Option<&'ast str>) -> Expression<'ast> {
         Self::Variable { name, type_def }
     }

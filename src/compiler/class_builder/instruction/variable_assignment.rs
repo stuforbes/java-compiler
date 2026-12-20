@@ -10,15 +10,13 @@ pub(super) fn from_variable_assignment(
     name: &str,
     var_type: Option<&str>,
     is_final: bool,
+    is_array: bool,
     value: &Expression,
     compilation_context: &mut CompilationContext,
     instructions: &mut Vec<Instruction>,
 ) -> EmptyCompileResult {
 
     from_expression(&value, compilation_context, instructions)?;
-
-    // TODO: support array variable declarations
-    let is_array = false;
 
     match var_type {
         Some(v) => from_variable_declaration_and_assignment(name, v, is_array, is_final, compilation_context, instructions),

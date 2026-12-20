@@ -50,7 +50,7 @@ fn should_build_method_with_string_variable_assignment() {
             false,
             vec![AstParameter::new("args", "String", false)],
             vec![
-                Statement::new_var_assignment("message", Some("String"), false, Expression::new_string_literal("hello")),
+                Statement::new_var_assignment("message", Some("String"), false, false, Expression::new_string_literal("hello")),
                 Statement::new_expression_statement(Expression::new_object_expression(
                     Expression::new_static_identifier("System"),
                     Expression::new_object_expression(
@@ -106,6 +106,7 @@ fn can_map_boolean_assignment() {
                 "value",
                 Some("boolean"),
                 false,
+                false,
                 Expression::new_boolean_literal(true),
             )],
         ),
@@ -132,7 +133,100 @@ fn should_build_final_variable_declaration() {
                 "message",
                 Some("String"),
                 true,
+                false,
                 Expression::new_string_literal("hello"),
+            )],
+        ),
+    );
+}
+
+#[test]
+fn should_build_array_variable_declaration() {
+    build_method_only_and_compare(
+        r#"
+        public static void main(String[] args) {
+            String[] message = new String[]{"hello", "world"};
+        }
+        "#,
+        AstMethod::new(
+            "main",
+            AstScope::Public,
+            false,
+            true,
+            "void",
+            false,
+            vec![AstParameter::new("args", "String", false)],
+            vec![Statement::new_var_assignment(
+                "message",
+                Some("String"),
+                false,
+                true,
+                Expression::new_array_initialisation(
+                    "String",
+                    vec![Expression::new_string_literal("hello"), Expression::new_string_literal("world")],
+                ),
+            )],
+        ),
+    );
+}
+
+#[test]
+fn should_build_array_variable_declaration_with_array_indicator_after_variable_name() {
+    build_method_only_and_compare(
+        r#"
+        public static void main(String[] args) {
+            String message[] = new String[]{"hello", "world"};
+        }
+        "#,
+        AstMethod::new(
+            "main",
+            AstScope::Public,
+            false,
+            true,
+            "void",
+            false,
+            vec![AstParameter::new("args", "String", false)],
+            vec![Statement::new_var_assignment(
+                "message",
+                Some("String"),
+                false,
+                true,
+                Expression::new_array_initialisation(
+                    "String",
+                    vec![Expression::new_string_literal("hello"), Expression::new_string_literal("world")],
+                ),
+            )],
+        ),
+    );
+}
+
+
+#[test]
+#[ignore = "array initialisation in this form is not implemented yet"]
+fn should_build_array_variable_declaration_with_compact_array_initialisation() {
+    build_method_only_and_compare(
+        r#"
+        public static void main(String[] args) {
+            String[] message = {"hello", "world"};
+        }
+        "#,
+        AstMethod::new(
+            "main",
+            AstScope::Public,
+            false,
+            true,
+            "void",
+            false,
+            vec![AstParameter::new("args", "String", false)],
+            vec![Statement::new_var_assignment(
+                "message",
+                Some("String"),
+                false,
+                true,
+                Expression::new_array_initialisation(
+                    "String",
+                    vec![Expression::new_string_literal("hello"), Expression::new_string_literal("world")],
+                ),
             )],
         ),
     );

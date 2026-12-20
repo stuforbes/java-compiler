@@ -43,12 +43,20 @@ impl StatementBuilder {
         match self {
             StatementBuilder::Assignment => {
                 let is_final = parser.consume_next_token_if_type(TokenType::Final).is_some();
+
                 let type_def = parser.consume_next_token_if_type(TokenType::Identifier)?;
+                let type_is_array = is_array_indicator(parser)?;
                 let name = parser.consume_next_token_if_type(TokenType::Identifier)?;
+                let name_is_array = is_array_indicator(parser)?;
 
                 parser.consume_next_token_if_type(TokenType::Equal)?;
 
-                let statement = Statement::new_var_assignment(name.lexeme(), Some(type_def.lexeme()), is_final, find_next_expression(parser, log)?);
+                let statement = Statement::new_var_assignment(
+                    name.lexeme(),
+                    Some(type_def.lexeme()),
+                    is_final, type_is_array || name_is_array,
+                    find_next_expression(parser, log)?
+                );
                 parser.consume_next_token_if_type(TokenType::SemiColon)?;
                 Some(statement)
             }
@@ -57,7 +65,7 @@ impl StatementBuilder {
 
                 parser.consume_next_token_if_type(TokenType::Equal)?;
 
-                let statement = Statement::new_var_assignment(name.lexeme(), None, false, find_next_expression(parser, log)?);
+                let statement = Statement::new_var_assignment(name.lexeme(), None, false, false, find_next_expression(parser, log)?);
                 parser.consume_next_token_if_type(TokenType::SemiColon)?;
                 Some(statement)
             },
@@ -76,5 +84,15 @@ impl StatementBuilder {
                 Some(statement)
             }
         }
+    }
+}
+
+fn is_array_indicator(parser: &mut AstParser) -> Option<bool> {
+    if parser.is_next_token(TokenType::LeftSquareBracket) {
+        parser.consume_next_token_if_type(TokenType::LeftSquareBracket)?;
+        parser.consume_next_token_if_type(TokenType::RightSquareBracket)?;
+        Some(true)
+    } else {
+        Some(false)
     }
 }

@@ -19,8 +19,8 @@ use ristretto_classfile::attributes::Instruction;
 pub(super) fn append_instructions_from_statement(statement: &Statement, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> EmptyCompileResult {
     match statement {
         Statement::Expression { expression } => from_expression(expression, compilation_context, instructions),
-        Statement::VariableAssignment { name, var_type, is_final, value } =>
-            from_variable_assignment(name, *var_type, *is_final, value, compilation_context, instructions),
+        Statement::VariableAssignment { name, var_type, is_final, is_array, value } =>
+            from_variable_assignment(name, *var_type, *is_final, *is_array, value, compilation_context, instructions),
         Statement::Return { value } => {
             from_return(value, compilation_context, instructions)
         }

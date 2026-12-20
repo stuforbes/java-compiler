@@ -1,6 +1,6 @@
-use crate::ast::{Expression, SyntaxError};
-use crate::ast::{AstClass, AstMethod, AstParameter};
 use crate::ast::Statement;
+use crate::ast::{AstClass, AstMethod, AstParameter};
+use crate::ast::{Expression, SyntaxError};
 use crate::build_ast;
 use crate::io::read_file;
 use crate::test_support::{ComparisonResult, check_and_report_difference, check_and_report_difference_nested, do_comparison};
@@ -31,7 +31,7 @@ pub fn build_method_only_and_compare(content: &str, expected_method: AstMethod) 
 }
 
 pub fn build_ast_class(content: &str) -> (AstClass<'static>, Vec<SyntaxError>) {
-    // Note the leak() function here - we declare a string here that has to outlive 
+    // Note the leak() function here - we declare a string here that has to outlive
     // this function, as it is used within the AstClass.
     // We wouldn't do this in prod code, but for tests it's ok
     let source: &'static str = CLASS_WRAPPER.replace("%%", content).leak();
@@ -162,18 +162,21 @@ fn check_and_report_differences_in_statements(
                 name: expected_name,
                 var_type: expected_var_type,
                 is_final: expected_is_final,
+                is_array: expected_is_array,
                 value: expected_value,
             },
             Statement::VariableAssignment {
                 name: actual_name,
                 var_type: actual_var_type,
                 is_final: actual_is_final,
+                is_array: actual_is_array,
                 value: actual_value,
             },
         ) => {
             check_and_report_difference(expected_name, actual_name, format!("{:}.name", name).as_str(), differences);
             check_and_report_difference(expected_var_type, actual_var_type, format!("{:}.var_type", name).as_str(), differences);
             check_and_report_difference(expected_is_final, actual_is_final, format!("{:}.is_final", name).as_str(), differences);
+            check_and_report_difference(expected_is_array, actual_is_array, format!("{:}.is_array", name).as_str(), differences);
             check_and_report_differences_in_expressions(expected_value, actual_value, format!("{:}.value", name).as_str(), differences);
         }
         (expected, actual) => differences.push(format!("{:} is different. Expected {:?} but was {:?}", name, expected, actual).to_string()),
@@ -211,6 +214,30 @@ fn check_and_report_differences_in_expressions(
                 |expected_argument, actual_argument, name, differences| {
                     check_and_report_differences_in_expressions(expected_argument, actual_argument, name, differences)
                 },
+            );
+        }
+        (
+            Expression::ArrayInitialisation {
+                array_type: expected_array_type,
+                parameters: expected_parameters,
+            },
+            Expression::ArrayInitialisation {
+                array_type: actual_array_type,
+                parameters: actual_parameters,
+            },
+        ) => {
+            check_and_report_difference(
+                expected_array_type,
+                actual_array_type,
+                format!("{:}.array_type", name).as_str(),
+                differences,
+            );
+            check_and_report_difference_nested(
+                expected_parameters,
+                actual_parameters,
+                format!("{:}.parameters", name).as_str(),
+                differences,
+                check_and_report_differences_in_expressions,
             );
         }
         (Expression::StringLiteral { value: expected_value }, Expression::StringLiteral { value: actual_value }) => {
@@ -285,7 +312,7 @@ fn check_and_report_differences_in_expressions(
                 "Unsure how to compare {:}. Expected {:?} but was {:?}",
                 name, unknown_expected, unknown_actual
             )
-                .to_string(),
+            .to_string(),
         ),
     }
 }
