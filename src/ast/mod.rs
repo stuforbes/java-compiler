@@ -1,4 +1,3 @@
-use std::ops::Not;
 use crate::ast::class_state::ClassState;
 use crate::ast::parser::AstParser;
 use crate::ast::statement::AstStatementBuilder;

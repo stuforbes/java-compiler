@@ -13,7 +13,7 @@ Nits
 
 x. &self.this_method.as_ref().expect(..) has an extra &, which clippy flags as needless_borrow.
 x. .not() with use std::ops::Not is unusual; ! is the idiomatic form.
-8. In from_return, the None branch could use instruction_for(Void), which would put all return instructions in one place. If you do item 1, this goes away anyway.
-9. The commit also marks an unrelated CODE_REVIEW.md item done. That's harmless, but it would sit better in its own commit.
+x. In from_return, the None branch could use instruction_for(Void), which would put all return instructions in one place. If you do item 1, this goes away anyway.
+x. The commit also marks an unrelated CODE_REVIEW.md item done. That's harmless, but it would sit better in its own commit.
 
 One limit of the test: aMethod is never called, so it only proves the class passes verification, not that 5 comes back. That's acceptable for now, because println(int) would also need overload resolution, which isn't supported yet.

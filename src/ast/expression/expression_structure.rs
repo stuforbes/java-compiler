@@ -2,7 +2,6 @@ use crate::ast::expression::Expression;
 use crate::ast::log::Log;
 use crate::ast::parser::AstParser;
 use crate::ast::scanner::{Literal, TokenType};
-use std::ops::Not;
 use strum::IntoEnumIterator;
 use strum_macros::EnumIter;
 

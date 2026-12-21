@@ -3,7 +3,6 @@ use crate::compiler::class_builder::instruction::expression::from_expression;
 use crate::compiler::result::EMPTY_OK;
 use crate::compiler::{CompilationContext, CompileError, DataType, EmptyCompileResult};
 use ristretto_classfile::attributes::Instruction;
-use crate::compiler::CompileError::MissingReturnValue;
 
 pub(super) fn from_return(
     value: &Option<Expression>,
@@ -14,7 +13,7 @@ pub(super) fn from_return(
 
     match (value, return_type) {
         (Some(_), DataType::Void) => return Err(CompileError::UnexpectedReturnValue{ method_name: method_name.clone(), return_type: return_type.clone() }),
-        (None, ret) if *ret != DataType::Void => return Err(MissingReturnValue(method_name.to_string())),
+        (None, ret) if *ret != DataType::Void => return Err(CompileError::MissingReturnValue(method_name.to_string())),
         (_, _) => {},
     }
 

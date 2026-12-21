@@ -6,7 +6,6 @@ use crate::compiler::symbol_table::SymbolTable;
 use crate::compiler::{CompileError, CompileResult, EmptyCompileResult, ObjectReference};
 use crate::java::ClassLoader;
 use ristretto_classfile::ConstantPool;
-use std::ops::Not;
 
 pub struct CompilationContext {
     resolver: Resolver,
@@ -56,7 +55,7 @@ impl CompilationContext {
         let name = self.current_method.as_ref().ok_or(CompileError::NoEnclosingMethod)?;
 
         Ok((
-            &name, 
+            &name,
             self.symbol_table.method_named(name).return_type())
         )
     }
