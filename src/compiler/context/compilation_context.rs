@@ -13,7 +13,7 @@ pub struct CompilationContext {
     class_loader: ClassLoader,
     current_class: Option<ObjectReference>,
     current_method: Option<String>,
-    current_object: Option<ObjectReference>,
+    scoped_object: Option<ObjectReference>,
     stack: StateStack,
     symbol_table: SymbolTable,
 }
@@ -26,7 +26,7 @@ impl CompilationContext {
             class_loader,
             current_class: None,
             current_method: None,
-            current_object: None,
+            scoped_object: None,
             stack: StateStack::new(),
             symbol_table,
         }
@@ -89,23 +89,23 @@ impl CompilationContext {
     }
 
     pub(in crate::compiler) fn clear_scoped_object(&mut self) {
-        self.current_object = None;
+        self.scoped_object = None;
     }
 
     pub(in crate::compiler) fn has_scoped_object(&self) -> bool {
-        self.current_object.is_some()
+        self.scoped_object.is_some()
     }
 
     pub(in crate::compiler) fn scoped_class_path(&self) -> Option<String> {
-        self.current_object.as_ref().map(|o| o.class_path.clone())
+        self.scoped_object.as_ref().map(|o| o.class_path.clone())
     }
 
     pub(in crate::compiler) fn scoped_class_id(&self) -> Option<u16> {
-        self.current_object.as_ref().map(|o| o.class_id)
+        self.scoped_object.as_ref().map(|o| o.class_id)
     }
 
     pub(in crate::compiler) fn push_scoped_object(&mut self, class_path: String, class_id: u16) {
-        self.current_object = Some(ObjectReference { class_path, class_id })
+        self.scoped_object = Some(ObjectReference { class_path, class_id })
     }
 
     pub(in crate::compiler) fn current_class_id(&self) -> u16 {
@@ -123,7 +123,7 @@ impl CompilationContext {
     }
 
     pub(in crate::compiler) fn resolve(&mut self, name: &str) -> CompileResult<ResolvedEntity> {
-        if let Some(current_object) = &self.current_object {
+        if let Some(current_object) = &self.scoped_object {
             self.resolver
                 .resolve_scoped(name, current_object.class_id, current_object.class_path.as_str(), &mut self.class_loader)
         } else {
