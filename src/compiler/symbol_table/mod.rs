@@ -71,5 +71,9 @@ impl MethodSymbol {
         self.return_type.print_descriptor(&mut descriptor);
         descriptor
     }
+
+    pub(super) fn return_type(&self) -> &DataType {
+        &self.return_type
+    }
 }
 

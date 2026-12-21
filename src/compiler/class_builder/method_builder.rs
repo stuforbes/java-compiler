@@ -23,8 +23,7 @@ pub fn build_method(
     let main_method_code = wrap(compilation_context.constant_pool_mut().add_utf8("Code"))?;
 
     compilation_context.stack_mut().new_layer();
-    let return_type = map_data_type(ast_method.return_type(), ast_method.return_type_is_array(), compilation_context.class_loader_mut())?;
-    compilation_context.register_scoped_method(return_type);
+    compilation_context.register_scoped_method(&ast_method.name().to_string())?;
 
     for param in ast_method.parameters() {
         let data_type = map_data_type(param.param_type(), param.is_array(), compilation_context.class_loader_mut())?;

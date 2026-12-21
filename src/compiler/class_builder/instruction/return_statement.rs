@@ -14,16 +14,16 @@ pub(super) fn from_return(
         return Err(CompileError::IllegalMethodStack);
     }
 
-    if value.is_some() && compilation_context.scoped_method_return_type() == &DataType::Void {
+    if value.is_some() && compilation_context.scoped_method_return_type()? == &DataType::Void {
         return Err(CompileError::UnexpectedReturnValue("aMethod".to_string()));
     }
-    if value.is_none() && compilation_context.scoped_method_return_type() != &DataType::Void {
+    if value.is_none() && compilation_context.scoped_method_return_type()? != &DataType::Void {
         return Err(CompileError::MissingReturnValue("aMethod".to_string()))
     }
 
     if let Some(expr) = value {
         from_expression(expr, compilation_context, instructions)?;
-        instructions.push(instruction_for(compilation_context.scoped_method_return_type()));
+        instructions.push(instruction_for(compilation_context.scoped_method_return_type()?));
     } else {
         instructions.push(Instruction::Return);
     }
