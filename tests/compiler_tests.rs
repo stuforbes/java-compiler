@@ -93,4 +93,21 @@ mod tests {
     fn should_compile_int_array_variable() {
         compile_source_and_assert_output_is("samples/IntArrayVariable.java", "IntArrayVariable", "an int array variable");
     }
+
+    #[test]
+    fn should_compile_method_returning_an_int() {
+        compile_source_and_assert_output_is("samples/IntReturn.java", "IntReturn", "a method returning an int");
+    }
+
+    #[test]
+    #[ignore = "wip"]
+    fn should_fail_to_compile_instance_method_call_from_static_context() {
+        compile_source_expecting_error("samples/InstanceMethodCallFromStaticContext.java", CompileError::NonStaticMethodFromStaticContext("anInstanceMethod".to_string()));
+    }
+
+    #[test]
+    #[ignore = "wip"]
+    fn should_compile_instance_method_with_a_parameter() {
+        compile_source_and_assert_output_is("samples/InstanceMethodParameter.java", "InstanceMethodParameter", "an instance method with a parameter");
+    }
 }

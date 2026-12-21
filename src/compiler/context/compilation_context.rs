@@ -11,6 +11,7 @@ pub struct CompilationContext {
     constant_pool: ConstantPool<'static>,
     class_loader: ClassLoader,
     this_class: Option<ObjectReference>,
+    this_method: Option<DataType>,
     scoped_object: Option<ObjectReference>,
     stack: StateStack,
     symbol_table: SymbolTable
@@ -23,6 +24,7 @@ impl CompilationContext {
             resolver: Resolver {},
             class_loader,
             this_class: None,
+            this_method: None,
             scoped_object: None,
             stack: StateStack::new(),
             symbol_table,
@@ -32,15 +34,23 @@ impl CompilationContext {
     pub(in crate::compiler) fn register_this_class(&mut self, class_path: String, class_id: u16) {
         self.this_class = Some(ObjectReference { class_path, class_id });
     }
-
-    // TODO: still needed?
-    #[allow(dead_code)]
-    pub(in crate::compiler) fn register_method(&mut self, method_name: String, return_data_type: DataType, parameters: Vec<DataType>) {
-        self.symbol_table.register_method(
-            method_name,
-            return_data_type,
-            parameters,
-        )
+    
+    pub(in crate::compiler) fn register_scoped_method(&mut self, return_data_type: DataType) {
+        self.this_method = Some(return_data_type);
+    }
+    
+    pub(in crate::compiler) fn clear_scoped_method(&mut self) {
+        self.this_method = None;
+    }
+    
+    pub(in crate::compiler) fn has_scoped_method(&self) -> bool {
+        self.this_method.is_some()
+    }
+    
+    pub(in crate::compiler) fn scoped_method_return_type(&self) -> &DataType {
+        &self.this_method
+            .as_ref()
+            .expect("No method is currently in scope")
     }
 
     pub(in crate::compiler) fn add_class(&mut self, class_name: &str) -> ristretto_classfile::Result<u16> {
@@ -62,7 +72,7 @@ impl CompilationContext {
     pub(in crate::compiler) fn class_loader_mut(&mut self) -> &mut ClassLoader {
         &mut self.class_loader
     }
-    
+
     pub(in crate::compiler) fn stack(&self) -> &StateStack {
         &self.stack
     }

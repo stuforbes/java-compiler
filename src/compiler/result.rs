@@ -18,6 +18,8 @@ pub enum CompileError {
     UnknownVariable(String),
     AssignmentToFinalVariable(String),
     VoidAssignment,
+    NonStaticMethodFromStaticContext(String),
+    IllegalMethodStack,
 }
 
 pub fn wrap<T>(result: ristretto_classfile::Result<T>) -> CompileResult<T> {

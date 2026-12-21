@@ -34,7 +34,7 @@ x **The Java type `boolean` is spelled `bool`** in `symbol_table/builder.rs:35` 
 x **Unknown types silently produce an invalid descriptor.** In `method_builder.rs:137`, `handle_non_primitive` writes nothing when `fully_resolve` returns `None`. For example, an `Object` parameter gives the descriptor `"()V"`. It should return an error, or better, reuse `MethodSymbol::descriptor()` (see §3).
 x **Nested `Result`.** `call.rs:20` and `call.rs:42` return `Result<EmptyCompileResult, CompileError>`, i.e. `Result<Result<(), E>, E>`. It only works because the caller's `?` unwraps one layer. Return `EmptyCompileResult`.
 x **Re-assignment allocates a new local slot.** `Statement::VariableAssignment` treats a declaration (`String x = ..`) and an assignment (`x = ..`) as the same thing. `from_variable_assignment` always calls `stack.push(name)`, so `x = "a"; x = "b";` creates two slots for `x`.
-- **Local variable slots are wrong outside the `main` case:**
+x **Local variable slots are wrong outside the `main` case:**
   - `max_locals` hard-codes 1 for the parameter count (`method_builder.rs:37`).
   - Parameters are never pushed onto `StateStack`, so `args` can't be resolved.
   - `Layer::get` numbers slots from 1 *within each layer*, so a nested layer would reuse slot 1.
