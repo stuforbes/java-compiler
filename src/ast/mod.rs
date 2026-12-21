@@ -32,7 +32,7 @@ impl <'a> AstResult<'a> {
     }
     
     pub(super) fn has_errors(&self) -> bool {
-        self.syntax_errors.is_empty().not()
+        !self.syntax_errors.is_empty()
     }
     
     pub(super) fn syntax_errors(self) -> Vec<SyntaxError> {

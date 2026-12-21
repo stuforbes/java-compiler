@@ -38,7 +38,7 @@ impl CompilationContext {
     }
 
     pub(in crate::compiler) fn register_current_method(&mut self, method_name: &String) -> EmptyCompileResult {
-        if self.symbol_table.contains_method(method_name).not() {
+        if !self.symbol_table.contains_method(method_name) {
             return Err(CompileError::UnknownMethod {
                 class: self.current_class_path(),
                 method: method_name.clone(),

@@ -11,8 +11,8 @@ x. Naming. The field is this_method, but the methods are named *_scoped_method. 
 
 Nits
 
-6. &self.this_method.as_ref().expect(..) has an extra &, which clippy flags as needless_borrow.
-7. .not() with use std::ops::Not is unusual; ! is the idiomatic form.
+x. &self.this_method.as_ref().expect(..) has an extra &, which clippy flags as needless_borrow.
+x. .not() with use std::ops::Not is unusual; ! is the idiomatic form.
 8. In from_return, the None branch could use instruction_for(Void), which would put all return instructions in one place. If you do item 1, this goes away anyway.
 9. The commit also marks an unrelated CODE_REVIEW.md item done. That's harmless, but it would sit better in its own commit.
 

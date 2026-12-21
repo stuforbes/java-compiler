@@ -70,7 +70,7 @@ impl ExpressionStructure {
                 parser.consume_next_token_if_type(TokenType::LeftParen)?;
 
                 let mut args = vec![];
-                while parser.is_next_token(TokenType::RightParen).not() {
+                while !parser.is_next_token(TokenType::RightParen) {
                     args.push(ExpressionStructure::next_expression_from_parser(parser, log)?);
 
                     if parser.is_next_token(TokenType::Comma) {
@@ -90,7 +90,7 @@ impl ExpressionStructure {
                 parser.consume_next_token_if_type(TokenType::LeftBrace)?;
 
                 let mut parameters = vec![];
-                while parser.is_next_token(TokenType::RightBrace).not() {
+                while !parser.is_next_token(TokenType::RightBrace) {
                     parameters.push(ExpressionStructure::next_expression_from_parser(parser, log)?);
 
                     if parser.is_next_token(TokenType::Comma) {
@@ -108,7 +108,7 @@ impl ExpressionStructure {
                 parser.consume_next_token_if_type(TokenType::LeftParen)?;
 
                 let mut args = vec![];
-                while parser.is_next_token(TokenType::RightParen).not() {
+                while !parser.is_next_token(TokenType::RightParen) {
                     args.push(ExpressionStructure::next_expression_from_parser(parser, log)?);
 
                     if parser.is_next_token(TokenType::Comma) {
