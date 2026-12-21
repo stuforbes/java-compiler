@@ -23,7 +23,7 @@ pub fn build_method(
     let main_method_code = wrap(compilation_context.constant_pool_mut().add_utf8("Code"))?;
 
     compilation_context.stack_mut().new_layer();
-    compilation_context.register_scoped_method(&ast_method.name().to_string())?;
+    compilation_context.register_current_method(&ast_method.name().to_string())?;
 
     for param in ast_method.parameters() {
         let data_type = map_data_type(param.param_type(), param.is_array(), compilation_context.class_loader_mut())?;
@@ -37,7 +37,7 @@ pub fn build_method(
     let num_fields_in_stack = compilation_context.stack_mut().count();
 
     compilation_context.stack_mut().drop_layer();
-    compilation_context.clear_scoped_method();
+    compilation_context.clear_current_method();
 
     let max_stack = wrap(instructions.max_stack(&compilation_context.constant_pool()))?;
 

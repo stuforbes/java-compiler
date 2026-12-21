@@ -6,8 +6,8 @@ x. The return type is now worked out in two places. build_method calls map_data_
 
 Simplifications
 
-4. The check-then-expect pair plus IllegalMethodStack. has_scoped_method() followed by an expect that can't fail is two steps for one job. Have the getter return a CompileResult<&DataType> using ok_or(...), and from_return becomes a single ?. Also, "method stack" doesn't describe what went wrong, so something like NoEnclosingMethod would read better.
-5. Naming. The field is this_method, but the methods are named *_scoped_method. In this codebase "scoped" already means the receiver of a call (scoped_object), so current_method or this_method throughout would avoid confusing the two.
+x. The check-then-expect pair plus IllegalMethodStack. has_scoped_method() followed by an expect that can't fail is two steps for one job. Have the getter return a CompileResult<&DataType> using ok_or(...), and from_return becomes a single ?. Also, "method stack" doesn't describe what went wrong, so something like NoEnclosingMethod would read better.
+x. Naming. The field is this_method, but the methods are named *_scoped_method. In this codebase "scoped" already means the receiver of a call (scoped_object), so current_method or this_method throughout would avoid confusing the two.
 
 Nits
 

@@ -17,7 +17,7 @@ pub(super) fn build_class_file(
     let this_class = wrap(compilation_context.add_class(class.name()))?;
     let super_class = wrap(compilation_context.add_class(DEFAULT_SUPER_CLASS))?;
 
-    compilation_context.register_this_class(class.name().to_string(), this_class);
+    compilation_context.register_current_class(class.name().to_string(), this_class);
 
     let methods = map_methods(class.methods(), compilation_context)?;
 

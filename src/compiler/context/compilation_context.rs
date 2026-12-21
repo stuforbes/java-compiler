@@ -12,9 +12,9 @@ pub struct CompilationContext {
     resolver: Resolver,
     constant_pool: ConstantPool<'static>,
     class_loader: ClassLoader,
-    this_class: Option<ObjectReference>,
-    this_method: Option<String>,
-    scoped_object: Option<ObjectReference>,
+    current_class: Option<ObjectReference>,
+    current_method: Option<String>,
+    current_object: Option<ObjectReference>,
     stack: StateStack,
     symbol_table: SymbolTable,
 }
@@ -25,35 +25,35 @@ impl CompilationContext {
             constant_pool,
             resolver: Resolver {},
             class_loader,
-            this_class: None,
-            this_method: None,
-            scoped_object: None,
+            current_class: None,
+            current_method: None,
+            current_object: None,
             stack: StateStack::new(),
             symbol_table,
         }
     }
 
-    pub(in crate::compiler) fn register_this_class(&mut self, class_path: String, class_id: u16) {
-        self.this_class = Some(ObjectReference { class_path, class_id });
+    pub(in crate::compiler) fn register_current_class(&mut self, class_path: String, class_id: u16) {
+        self.current_class = Some(ObjectReference { class_path, class_id });
     }
 
-    pub(in crate::compiler) fn register_scoped_method(&mut self, method_name: &String) -> EmptyCompileResult {
+    pub(in crate::compiler) fn register_current_method(&mut self, method_name: &String) -> EmptyCompileResult {
         if self.symbol_table.contains_method(method_name).not() {
             return Err(CompileError::UnknownMethod {
-                class: self.this_class_path(),
+                class: self.current_class_path(),
                 method: method_name.clone(),
             });
         }
-        self.this_method = Some(method_name.clone());
+        self.current_method = Some(method_name.clone());
         EMPTY_OK
     }
 
-    pub(in crate::compiler) fn clear_scoped_method(&mut self) {
-        self.this_method = None;
+    pub(in crate::compiler) fn clear_current_method(&mut self) {
+        self.current_method = None;
     }
 
-    pub(in crate::compiler) fn scoped_method(&self) -> CompileResult<(&String, &DataType)> {
-        let name = self.this_method.as_ref().ok_or(CompileError::NoEnclosingMethod)?;
+    pub(in crate::compiler) fn current_method(&self) -> CompileResult<(&String, &DataType)> {
+        let name = self.current_method.as_ref().ok_or(CompileError::NoEnclosingMethod)?;
 
         Ok((
             &name, 
@@ -90,43 +90,43 @@ impl CompilationContext {
     }
 
     pub(in crate::compiler) fn clear_scoped_object(&mut self) {
-        self.scoped_object = None;
+        self.current_object = None;
     }
 
     pub(in crate::compiler) fn has_scoped_object(&self) -> bool {
-        self.scoped_object.is_some()
+        self.current_object.is_some()
     }
 
     pub(in crate::compiler) fn scoped_class_path(&self) -> Option<String> {
-        self.scoped_object.as_ref().map(|o| o.class_path.clone())
+        self.current_object.as_ref().map(|o| o.class_path.clone())
     }
 
     pub(in crate::compiler) fn scoped_class_id(&self) -> Option<u16> {
-        self.scoped_object.as_ref().map(|o| o.class_id)
+        self.current_object.as_ref().map(|o| o.class_id)
     }
 
     pub(in crate::compiler) fn push_scoped_object(&mut self, class_path: String, class_id: u16) {
-        self.scoped_object = Some(ObjectReference { class_path, class_id })
+        self.current_object = Some(ObjectReference { class_path, class_id })
     }
 
-    pub(in crate::compiler) fn this_class_id(&self) -> u16 {
-        self.this_class
+    pub(in crate::compiler) fn current_class_id(&self) -> u16 {
+        self.current_class
             .as_ref()
             .map(|o| o.class_id)
             .expect("This class has not been registered yet")
     }
 
-    pub(in crate::compiler) fn this_class_path(&self) -> String {
-        self.this_class
+    pub(in crate::compiler) fn current_class_path(&self) -> String {
+        self.current_class
             .as_ref()
             .map(|o| o.class_path.clone())
             .expect("This class has not been registered yet")
     }
 
     pub(in crate::compiler) fn resolve(&mut self, name: &str) -> CompileResult<ResolvedEntity> {
-        if let Some(scoped_object) = &self.scoped_object {
+        if let Some(current_object) = &self.current_object {
             self.resolver
-                .resolve_scoped(name, scoped_object.class_id, scoped_object.class_path.as_str(), &mut self.class_loader)
+                .resolve_scoped(name, current_object.class_id, current_object.class_path.as_str(), &mut self.class_loader)
         } else {
             self.resolver.resolve_unscoped(name, &self.stack, &mut self.class_loader)
         }

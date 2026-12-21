@@ -10,7 +10,7 @@ pub(super) fn from_return(
     compilation_context: &mut CompilationContext,
     instructions: &mut Vec<Instruction>,
 ) -> EmptyCompileResult {
-    let (method_name, return_type) = compilation_context.scoped_method()?;
+    let (method_name, return_type) = compilation_context.current_method()?;
 
     match (value, return_type) {
         (Some(_), DataType::Void) => return Err(CompileError::UnexpectedReturnValue{ method_name: method_name.clone(), return_type: return_type.clone() }),

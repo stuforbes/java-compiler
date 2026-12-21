@@ -40,8 +40,8 @@ fn from_call_expression_on_scoped_object(method_name: &str, arguments: &Vec<Expr
 }
 
 fn from_call_expression_on_current_class(method_name: &str, arguments: &Vec<Expression>, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> EmptyCompileResult {
-    let class_path = compilation_context.this_class_path();
-    let class_id = compilation_context.this_class_id();
+    let class_path = compilation_context.current_class_path();
+    let class_id = compilation_context.current_class_id();
 
     if !compilation_context.symbol_table().contains_method(&method_name.to_string()) {
         return Err(CompileError::UnknownMethod { class: class_path, method: method_name.to_string() })
