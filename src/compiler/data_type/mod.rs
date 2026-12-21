@@ -29,7 +29,7 @@ fn map_data_type_inner(string: &str, class_loader: &mut ClassLoader) -> CompileR
     })
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 pub enum DataType {
     BooleanPrimitive,
     BytePrimitive,

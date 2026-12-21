@@ -20,6 +20,8 @@ pub enum CompileError {
     VoidAssignment,
     NonStaticMethodFromStaticContext(String),
     IllegalMethodStack,
+    UnexpectedReturnValue(String),
+    MissingReturnValue(String),
 }
 
 pub fn wrap<T>(result: ristretto_classfile::Result<T>) -> CompileResult<T> {

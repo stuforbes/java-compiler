@@ -100,6 +100,16 @@ mod tests {
     }
 
     #[test]
+    fn should_fail_to_compile_value_returned_from_void_method() {
+        compile_source_expecting_error("samples/ValueReturnedFromVoidMethod.java", CompileError::UnexpectedReturnValue("aMethod".to_string()));
+    }
+
+    #[test]
+    fn should_fail_to_compile_bare_return_from_non_void_method() {
+        compile_source_expecting_error("samples/MissingReturnValue.java", CompileError::MissingReturnValue("aMethod".to_string()));
+    }
+
+    #[test]
     #[ignore = "wip"]
     fn should_fail_to_compile_instance_method_call_from_static_context() {
         compile_source_expecting_error("samples/InstanceMethodCallFromStaticContext.java", CompileError::NonStaticMethodFromStaticContext("anInstanceMethod".to_string()));
