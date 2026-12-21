@@ -6,6 +6,7 @@ mod tests {
     use super::*;
     use std::io::Write;
     use std::sync::Once;
+    use java_compiler::compiler::DataType;
 
     static INIT: Once = Once::new();
 
@@ -101,7 +102,7 @@ mod tests {
 
     #[test]
     fn should_fail_to_compile_value_returned_from_void_method() {
-        compile_source_expecting_error("samples/ValueReturnedFromVoidMethod.java", CompileError::UnexpectedReturnValue("aMethod".to_string()));
+        compile_source_expecting_error("samples/ValueReturnedFromVoidMethod.java", CompileError::UnexpectedReturnValue{ method_name: "aMethod".to_string(), return_type: DataType::Void});
     }
 
     #[test]

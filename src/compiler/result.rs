@@ -1,4 +1,5 @@
 use crate::ast::SyntaxError;
+use crate::compiler::DataType;
 
 pub type CompileResult<T> = Result<T, CompileError>;
 pub type EmptyCompileResult = CompileResult<()>;
@@ -19,8 +20,8 @@ pub enum CompileError {
     AssignmentToFinalVariable(String),
     VoidAssignment,
     NonStaticMethodFromStaticContext(String),
-    IllegalMethodStack,
-    UnexpectedReturnValue(String),
+    NoEnclosingMethod,
+    UnexpectedReturnValue { method_name: String, return_type: DataType },
     MissingReturnValue(String),
 }
 

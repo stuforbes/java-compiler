@@ -52,14 +52,13 @@ impl CompilationContext {
         self.this_method = None;
     }
 
-    pub(in crate::compiler) fn has_scoped_method(&self) -> bool {
-        self.this_method.is_some()
-    }
+    pub(in crate::compiler) fn scoped_method(&self) -> CompileResult<(&String, &DataType)> {
+        let name = self.this_method.as_ref().ok_or(CompileError::NoEnclosingMethod)?;
 
-    pub(in crate::compiler) fn scoped_method_return_type(&self) -> CompileResult<&DataType> {
-        let name = self.this_method.as_ref().ok_or(CompileError::IllegalMethodStack)?;
-
-        Ok(self.symbol_table.method_named(name).return_type())
+        Ok((
+            &name, 
+            self.symbol_table.method_named(name).return_type())
+        )
     }
 
     pub(in crate::compiler) fn add_class(&mut self, class_name: &str) -> ristretto_classfile::Result<u16> {

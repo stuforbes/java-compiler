@@ -3,29 +3,26 @@ use crate::compiler::class_builder::instruction::expression::from_expression;
 use crate::compiler::result::EMPTY_OK;
 use crate::compiler::{CompilationContext, CompileError, DataType, EmptyCompileResult};
 use ristretto_classfile::attributes::Instruction;
-use std::ops::Not;
+use crate::compiler::CompileError::MissingReturnValue;
 
 pub(super) fn from_return(
     value: &Option<Expression>,
     compilation_context: &mut CompilationContext,
     instructions: &mut Vec<Instruction>,
 ) -> EmptyCompileResult {
-    if compilation_context.has_scoped_method().not() {
-        return Err(CompileError::IllegalMethodStack);
+    let (method_name, return_type) = compilation_context.scoped_method()?;
+
+    match (value, return_type) {
+        (Some(_), DataType::Void) => return Err(CompileError::UnexpectedReturnValue{ method_name: method_name.clone(), return_type: return_type.clone() }),
+        (None, ret) if *ret != DataType::Void => return Err(MissingReturnValue(method_name.to_string())),
+        (_, _) => {},
     }
 
-    if value.is_some() && compilation_context.scoped_method_return_type()? == &DataType::Void {
-        return Err(CompileError::UnexpectedReturnValue("aMethod".to_string()));
-    }
-    if value.is_none() && compilation_context.scoped_method_return_type()? != &DataType::Void {
-        return Err(CompileError::MissingReturnValue("aMethod".to_string()))
-    }
+    let return_instruction = instruction_for(&return_type);
 
     if let Some(expr) = value {
         from_expression(expr, compilation_context, instructions)?;
-        instructions.push(instruction_for(compilation_context.scoped_method_return_type()?));
-    } else {
-        instructions.push(Instruction::Return);
+        instructions.push(return_instruction);
     }
     EMPTY_OK
 }

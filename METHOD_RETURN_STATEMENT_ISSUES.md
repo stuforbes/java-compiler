@@ -2,7 +2,7 @@ Worth fixing
 
 x. return 5; in a void method now compiles without complaint. The value is pushed, then instruction_for(Void) gives a plain Return. The JVM allows values left on the stack at a return, so the verifier won't catch this either. javac reports it as an error. The reverse case, a bare return; in an int method, at least fails verification. Both cases are cheap to catch now in from_return: Some(_) with Void, or None with anything other than Void, should give a CompileError.
 2. The committed #[ignore] tests point at sample files that aren't committed. InstanceMethodCallFromStaticContext.java and InstanceMethodParameter.java are still untracked. On a fresh checkout, cargo test -- --ignored fails because the files are missing, not because of the bug the tests describe. Commit the samples with the tests.
-3. The return type is now worked out in two places. build_method calls map_data_type for the return type, but the symbol table already holds it in MethodSymbol.return_type, and the descriptor is read from the symbol table a few lines further down. If the two ever drift apart, the descriptor and the return instruction will disagree. Take it from symbol_table().method_named(..) instead, either cloning the DataType or storing the method name, as discussed earlier.
+x. The return type is now worked out in two places. build_method calls map_data_type for the return type, but the symbol table already holds it in MethodSymbol.return_type, and the descriptor is read from the symbol table a few lines further down. If the two ever drift apart, the descriptor and the return instruction will disagree. Take it from symbol_table().method_named(..) instead, either cloning the DataType or storing the method name, as discussed earlier.
 
 Simplifications
 
