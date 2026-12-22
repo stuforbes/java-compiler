@@ -42,12 +42,12 @@ impl SymbolTable {
             .expect(format!("Could not find method {}", name).as_str())
     }
 
-    pub fn register_method(&mut self, name: String, return_type: DataType, parameters: Vec<DataType>) {
+    pub fn register_method(&mut self, name: String, is_static: bool, return_type: DataType, parameters: Vec<DataType>) {
         if self.contains_method(&name) {
             panic!("Method {} already exists", name)
         }
 
-        self.methods.insert(name, MethodSymbol { return_type, parameters });
+        self.methods.insert(name, MethodSymbol { is_static, return_type, parameters });
     }
 }
 
@@ -57,6 +57,7 @@ pub struct FieldSymbol {
 }
 
 pub struct MethodSymbol {
+    is_static: bool,
     return_type: DataType,
     parameters: Vec<DataType>,
 }
@@ -70,6 +71,10 @@ impl MethodSymbol {
         descriptor.push(')');
         self.return_type.print_descriptor(&mut descriptor);
         descriptor
+    }
+    
+    pub(super) fn is_static(&self) -> bool {
+        self.is_static
     }
 
     pub(super) fn return_type(&self) -> &DataType {

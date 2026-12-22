@@ -116,7 +116,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "wip"]
     fn should_fail_to_compile_instance_method_call_from_static_context() {
         compile_source_expecting_error("samples/InstanceMethodCallFromStaticContext.java", CompileError::NonStaticMethodFromStaticContext("anInstanceMethod".to_string()));
     }

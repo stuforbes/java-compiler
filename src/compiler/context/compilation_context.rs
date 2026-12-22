@@ -36,14 +36,18 @@ impl CompilationContext {
         self.current_class = Some(ObjectReference { class_path, class_id });
     }
 
-    pub(in crate::compiler) fn register_current_method(&mut self, method_name: &String) -> EmptyCompileResult {
+    pub(in crate::compiler) fn register_current_method(&mut self, method_name: &String, is_static: bool) -> EmptyCompileResult {
         if !self.symbol_table.contains_method(method_name) {
             return Err(CompileError::UnknownMethod {
                 class: self.current_class_path(),
                 method: method_name.clone(),
             });
         }
-        self.current_method = Some(MethodState { name: method_name.clone(), has_returned: false });
+        self.current_method = Some(MethodState {
+            name: method_name.clone(),
+            is_static,
+            has_returned: false,
+        });
         EMPTY_OK
     }
 
@@ -51,23 +55,37 @@ impl CompilationContext {
         self.current_method = None;
     }
 
-    pub(in crate::compiler) fn current_method(&self) -> CompileResult<(&String, bool, &DataType)> {
+    pub(in crate::compiler) fn current_method_name(&self) -> CompileResult<&String> {
         let state = self.current_method.as_ref().ok_or(CompileError::NoEnclosingMethod)?;
 
-        Ok((
-            &state.name,
-            state.has_returned,
-            self.symbol_table.method_named(&state.name).return_type())
-        )
+        Ok(&state.name)
     }
-    
+
+    pub(in crate::compiler) fn current_method_return_type(&self) -> CompileResult<&DataType> {
+        let state = self.current_method.as_ref().ok_or(CompileError::NoEnclosingMethod)?;
+
+        Ok(self.symbol_table.method_named(&state.name).return_type())
+    }
+
+    pub(in crate::compiler) fn current_method_has_returned(&self) -> CompileResult<bool> {
+        let state = self.current_method.as_ref().ok_or(CompileError::NoEnclosingMethod)?;
+
+        Ok(state.has_returned)
+    }
+
+    pub(in crate::compiler) fn current_method_is_static(&self) -> CompileResult<bool> {
+        let state = self.current_method.as_ref().ok_or(CompileError::NoEnclosingMethod)?;
+
+        Ok(state.is_static)
+    }
+
     pub(in crate::compiler) fn mark_current_method_as_having_returned(&mut self) -> EmptyCompileResult {
         let state = self.current_method.as_mut().ok_or(CompileError::NoEnclosingMethod)?;
 
         state.has_returned = true;
         EMPTY_OK
     }
-    
+
     pub(in crate::compiler) fn add_class(&mut self, class_name: &str) -> ristretto_classfile::Result<u16> {
         self.constant_pool.add_class(class_name)
     }
@@ -143,4 +161,5 @@ impl CompilationContext {
 struct MethodState {
     name: String,
     has_returned: bool,
+    is_static: bool,
 }

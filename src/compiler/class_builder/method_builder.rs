@@ -23,7 +23,7 @@ pub fn build_method(
     let main_method_code = wrap(compilation_context.constant_pool_mut().add_utf8("Code"))?;
 
     compilation_context.stack_mut().new_layer();
-    compilation_context.register_current_method(&ast_method.name().to_string())?;
+    compilation_context.register_current_method(&ast_method.name().to_string(), ast_method.is_static())?;
 
     for param in ast_method.parameters() {
         let data_type = map_data_type(param.param_type(), param.is_array(), compilation_context.class_loader_mut())?;
@@ -63,7 +63,7 @@ pub fn build_method(
 
 fn build_instructions(method: &AstMethod, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> EmptyCompileResult {
     for statement in method.statements() {
-        let (_, has_returned, _) = compilation_context.current_method()?;
+        let has_returned = compilation_context.current_method_has_returned()?;
         if has_returned {
             return Err(CompileError::UnreachableStatement(method.name().to_string()))
         }

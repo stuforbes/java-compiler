@@ -47,9 +47,15 @@ fn from_call_expression_on_current_class(method_name: &str, arguments: &Vec<Expr
         return Err(CompileError::UnknownMethod { class: class_path, method: method_name.to_string() })
     }
 
-    let method_descriptor = compilation_context
+    let method_symbol = compilation_context
         .symbol_table()
-        .method_named(&method_name.to_string())
+        .method_named(&method_name.to_string());
+
+    if compilation_context.current_method_is_static()? && !method_symbol.is_static() {
+        return Err(CompileError::NonStaticMethodFromStaticContext(method_name.to_string()))
+    }
+
+    let method_descriptor = method_symbol
         .descriptor();
 
     let method_ref = wrap(

@@ -10,7 +10,7 @@ pub(crate) fn build_symbol_table_for_class(class: &AstClass, class_loader: &mut 
     for method in class.methods() {
         let return_type = map_data_type(method.return_type(), method.return_type_is_array(), class_loader)?;
         let parameters = map_parameters(method.parameters(), class_loader)?;
-        symbol_table.register_method(method.name().to_string(), return_type, parameters);
+        symbol_table.register_method(method.name().to_string(), method.is_static(), return_type, parameters);
     }
 
     Ok(symbol_table)

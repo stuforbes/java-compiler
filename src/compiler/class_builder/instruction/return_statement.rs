@@ -9,15 +9,16 @@ pub(super) fn from_return(
     compilation_context: &mut CompilationContext,
     instructions: &mut Vec<Instruction>,
 ) -> EmptyCompileResult {
-    let (method_name, _, return_type) = compilation_context.current_method()?;
+    let method_name = compilation_context.current_method_name()?;
+    let method_return_type = compilation_context.current_method_return_type()?;
 
-    match (value, return_type) {
-        (Some(_), DataType::Void) => return Err(CompileError::UnexpectedReturnValue{ method_name: method_name.clone(), return_type: return_type.clone() }),
+    match (value, method_return_type) {
+        (Some(_), DataType::Void) => return Err(CompileError::UnexpectedReturnValue{ method_name: method_name.clone(), return_type: method_return_type.clone() }),
         (None, ret) if *ret != DataType::Void => return Err(CompileError::MissingReturnValue(method_name.to_string())),
         (_, _) => {},
     }
 
-    let return_instruction = instruction_for(&return_type);
+    let return_instruction = instruction_for(&method_return_type);
 
     if let Some(expr) = value {
         from_expression(expr, compilation_context, instructions)?;
