@@ -21,8 +21,8 @@ pub(super) fn from_return(
 
     if let Some(expr) = value {
         from_expression(expr, compilation_context, instructions)?;
-        instructions.push(return_instruction);
     }
+    instructions.push(return_instruction);
     EMPTY_OK
 }
 
