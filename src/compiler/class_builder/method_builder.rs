@@ -1,7 +1,7 @@
 use crate::ast::{AstMethod, AstScope};
 use crate::compiler::class_builder::instruction;
 use crate::compiler::result::{CompileResult, EMPTY_OK, wrap};
-use crate::compiler::{CompilationContext, EmptyCompileResult};
+use crate::compiler::{CompilationContext, CompileError, EmptyCompileResult};
 use ristretto_classfile::attributes::Attribute::Code;
 use ristretto_classfile::attributes::{Instruction, MaxStack};
 use ristretto_classfile::{Method, MethodAccessFlags};
@@ -63,6 +63,10 @@ pub fn build_method(
 
 fn build_instructions(method: &AstMethod, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> EmptyCompileResult {
     for statement in method.statements() {
+        let (_, has_returned, _) = compilation_context.current_method()?;
+        if has_returned {
+            return Err(CompileError::UnreachableStatement(method.name().to_string()))
+        }
         instruction::append_instructions_from_statement(statement, compilation_context, instructions)?;
 
         compilation_context.clear_scoped_object();

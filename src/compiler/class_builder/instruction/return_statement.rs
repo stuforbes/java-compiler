@@ -9,7 +9,7 @@ pub(super) fn from_return(
     compilation_context: &mut CompilationContext,
     instructions: &mut Vec<Instruction>,
 ) -> EmptyCompileResult {
-    let (method_name, return_type) = compilation_context.current_method()?;
+    let (method_name, _, return_type) = compilation_context.current_method()?;
 
     match (value, return_type) {
         (Some(_), DataType::Void) => return Err(CompileError::UnexpectedReturnValue{ method_name: method_name.clone(), return_type: return_type.clone() }),
@@ -23,6 +23,8 @@ pub(super) fn from_return(
         from_expression(expr, compilation_context, instructions)?;
     }
     instructions.push(return_instruction);
+
+    compilation_context.mark_current_method_as_having_returned()?;
     EMPTY_OK
 }
 

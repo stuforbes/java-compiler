@@ -23,6 +23,7 @@ pub enum CompileError {
     NoEnclosingMethod,
     UnexpectedReturnValue { method_name: String, return_type: DataType },
     MissingReturnValue(String),
+    UnreachableStatement(String),
 }
 
 pub fn wrap<T>(result: ristretto_classfile::Result<T>) -> CompileResult<T> {

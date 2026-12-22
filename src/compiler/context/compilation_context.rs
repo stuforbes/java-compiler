@@ -12,7 +12,7 @@ pub struct CompilationContext {
     constant_pool: ConstantPool<'static>,
     class_loader: ClassLoader,
     current_class: Option<ObjectReference>,
-    current_method: Option<String>,
+    current_method: Option<MethodState>,
     scoped_object: Option<ObjectReference>,
     stack: StateStack,
     symbol_table: SymbolTable,
@@ -43,7 +43,7 @@ impl CompilationContext {
                 method: method_name.clone(),
             });
         }
-        self.current_method = Some(method_name.clone());
+        self.current_method = Some(MethodState { name: method_name.clone(), has_returned: false });
         EMPTY_OK
     }
 
@@ -51,15 +51,23 @@ impl CompilationContext {
         self.current_method = None;
     }
 
-    pub(in crate::compiler) fn current_method(&self) -> CompileResult<(&String, &DataType)> {
-        let name = self.current_method.as_ref().ok_or(CompileError::NoEnclosingMethod)?;
+    pub(in crate::compiler) fn current_method(&self) -> CompileResult<(&String, bool, &DataType)> {
+        let state = self.current_method.as_ref().ok_or(CompileError::NoEnclosingMethod)?;
 
         Ok((
-            &name,
-            self.symbol_table.method_named(name).return_type())
+            &state.name,
+            state.has_returned,
+            self.symbol_table.method_named(&state.name).return_type())
         )
     }
+    
+    pub(in crate::compiler) fn mark_current_method_as_having_returned(&mut self) -> EmptyCompileResult {
+        let state = self.current_method.as_mut().ok_or(CompileError::NoEnclosingMethod)?;
 
+        state.has_returned = true;
+        EMPTY_OK
+    }
+    
     pub(in crate::compiler) fn add_class(&mut self, class_name: &str) -> ristretto_classfile::Result<u16> {
         self.constant_pool.add_class(class_name)
     }
@@ -130,4 +138,9 @@ impl CompilationContext {
             self.resolver.resolve_unscoped(name, &self.stack, &mut self.class_loader)
         }
     }
+}
+
+struct MethodState {
+    name: String,
+    has_returned: bool,
 }
