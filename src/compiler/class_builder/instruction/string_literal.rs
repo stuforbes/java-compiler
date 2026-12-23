@@ -1,5 +1,5 @@
 use ristretto_classfile::attributes::Instruction;
-use crate::compiler::{wrap, CompilationContext, EmptyCompileResult};
+use crate::compiler::{CompilationContext, EmptyCompileResult};
 use crate::compiler::result::EMPTY_OK;
 
 pub(super) fn from_string_literal(
@@ -7,7 +7,7 @@ pub(super) fn from_string_literal(
     compilation_context: &mut CompilationContext,
     instructions: &mut Vec<Instruction>
 ) -> EmptyCompileResult {
-    let index = wrap(compilation_context.constant_pool_mut().add_string(value))?;
+    let index = compilation_context.constant_pool_mut().add_string(value)?;
 
     instructions.push(Instruction::Ldc_w(index));
     EMPTY_OK

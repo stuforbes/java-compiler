@@ -1,6 +1,6 @@
 use crate::ast::{AstMethod, AstScope};
 use crate::compiler::class_builder::instruction;
-use crate::compiler::result::{CompileResult, EMPTY_OK, wrap};
+use crate::compiler::result::{CompileResult, EMPTY_OK};
 use crate::compiler::{CompilationContext, CompileError, DataType, EmptyCompileResult};
 use ristretto_classfile::attributes::Attribute::Code;
 use ristretto_classfile::attributes::{Instruction, MaxStack};
@@ -20,7 +20,7 @@ pub fn build_method(
             )
         );
 
-    let main_method_code = wrap(compilation_context.constant_pool_mut().add_utf8("Code"))?;
+    let main_method_code = compilation_context.constant_pool_mut().add_utf8("Code")?;
 
     compilation_context.register_current_method(&ast_method.name().to_string(), ast_method.is_static())?;
     compilation_context.stack_mut().new_layer();
@@ -44,7 +44,7 @@ pub fn build_method(
     compilation_context.stack_mut().drop_layer();
     compilation_context.clear_current_method();
 
-    let max_stack = wrap(instructions.max_stack(&compilation_context.constant_pool()))?;
+    let max_stack = instructions.max_stack(&compilation_context.constant_pool())?;
 
     let descriptor = compilation_context
         .symbol_table()
@@ -53,8 +53,8 @@ pub fn build_method(
 
     Ok(Method {
         access_flags: method_access_flags,
-        name_index: wrap(compilation_context.constant_pool_mut().add_utf8(ast_method.name()))?,
-        descriptor_index: wrap(compilation_context.constant_pool_mut().add_utf8(descriptor))?,
+        name_index: compilation_context.constant_pool_mut().add_utf8(ast_method.name())?,
+        descriptor_index: compilation_context.constant_pool_mut().add_utf8(descriptor)?,
         attributes: vec![Code {
             name_index: main_method_code,
             max_stack,

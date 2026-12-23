@@ -2,7 +2,7 @@ use crate::ast::Expression;
 use crate::compiler::class_builder::instruction::expression::from_expression;
 use crate::compiler::class_builder::instruction::integer_literal::from_integer_literal;
 use crate::compiler::result::EMPTY_OK;
-use crate::compiler::{CompilationContext, CompileError, CompileResult, EmptyCompileResult, wrap};
+use crate::compiler::{CompilationContext, CompileError, CompileResult, EmptyCompileResult};
 use ristretto_classfile::attributes::{ArrayType, Instruction};
 
 pub(super) fn from_array_initialisation(
@@ -49,7 +49,7 @@ fn array_instructions_for(array_type: &str, compilation_context: &mut Compilatio
                 .map(|class| class.full_name())
                 .ok_or_else(|| CompileError::UnknownClass(class_name.to_string()))?;
 
-            let class_id = wrap(compilation_context.constant_pool_mut().add_class(&full_name))?;
+            let class_id = compilation_context.constant_pool_mut().add_class(&full_name)?;
             (Instruction::Anewarray(class_id), Instruction::Aastore)
         }
     };

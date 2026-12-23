@@ -6,7 +6,7 @@ pub mod test_support;
 pub mod tools;
 
 use crate::ast::{AstClass, build_ast};
-use crate::compiler::{CompileError, EmptyCompileResult, wrap};
+use crate::compiler::{CompileError, EmptyCompileResult};
 use crate::io::read_file;
 use ristretto_classfile::ClassFile;
 use std::fs;
@@ -31,8 +31,7 @@ fn compile_class(ast_class: AstClass) -> EmptyCompileResult {
 
 fn write(file_name: &str, class_file: ClassFile) -> EmptyCompileResult {
     let mut buffer = Vec::new();
-    // TODO: We shouldn't leak ristretto out of the compile module
-    wrap(class_file.to_bytes(&mut buffer))?;
+    class_file.to_bytes(&mut buffer)?;
 
     fs::write("{name}.class".replace("{name}", file_name), buffer).map_err(|e| CompileError::FileSystem(e.to_string()))
 }

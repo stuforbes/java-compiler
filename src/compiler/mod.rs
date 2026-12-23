@@ -6,7 +6,7 @@ mod data_type;
 
 use crate::ast::AstClass;
 use crate::compiler::class_builder::build_class_file;
-pub use crate::compiler::result::{CompileError, CompileResult, EmptyCompileResult, wrap};
+pub use crate::compiler::result::{CompileError, CompileResult, EmptyCompileResult};
 pub use crate::compiler::data_type::DataType;
 use crate::compiler::symbol_table::build_symbol_table_for_class;
 use crate::java::new_class_loader;

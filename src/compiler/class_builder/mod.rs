@@ -1,6 +1,6 @@
 use crate::ast::{AstClass, AstMethod};
 use crate::compiler::context::CompilationContext;
-use crate::compiler::{CompileResult, wrap};
+use crate::compiler::CompileResult;
 use ristretto_classfile::{ClassFile, JAVA_21, Method};
 
 mod method_builder;
@@ -14,8 +14,8 @@ pub(super) fn build_class_file(
     compilation_context: &mut CompilationContext
 ) -> CompileResult<ClassFile<'static>>
 {
-    let this_class = wrap(compilation_context.add_class(class.name()))?;
-    let super_class = wrap(compilation_context.add_class(DEFAULT_SUPER_CLASS))?;
+    let this_class = compilation_context.add_class(class.name())?;
+    let super_class = compilation_context.add_class(DEFAULT_SUPER_CLASS)?;
 
     compilation_context.register_current_class(class.name().to_string(), this_class);
 
@@ -29,7 +29,7 @@ pub(super) fn build_class_file(
         methods,
         ..Default::default()
     };
-    wrap(class_file.verify())?;
+    class_file.verify()?;
 
     Ok(class_file)
 }

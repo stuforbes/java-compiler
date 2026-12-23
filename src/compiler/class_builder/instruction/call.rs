@@ -1,7 +1,7 @@
 use crate::ast::Expression;
 use crate::compiler::class_builder::instruction::expression::from_expression;
 use crate::compiler::result::EMPTY_OK;
-use crate::compiler::{CompilationContext, CompileError, EmptyCompileResult, wrap};
+use crate::compiler::{CompilationContext, CompileError, EmptyCompileResult};
 use ristretto_classfile::attributes::Instruction;
 
 pub(super) fn from_call_expression(
@@ -22,11 +22,7 @@ fn from_call_expression_on_scoped_object(method_name: &str, arguments: &Vec<Expr
     let class_id = compilation_context.scoped_class_id().unwrap();
 
     let method_descriptor = lookup_method_descriptor(class_path.as_str(), method_name, compilation_context)?;
-    let method_ref = wrap(
-        compilation_context
-            .constant_pool_mut()
-            .add_method_ref(class_id, method_name, method_descriptor.as_str()),
-    )?;
+    let method_ref = compilation_context.constant_pool_mut().add_method_ref(class_id, method_name, method_descriptor.as_str())?;
 
     compilation_context.clear_scoped_object();
     for argument in arguments {
@@ -58,11 +54,7 @@ fn from_call_expression_on_current_class(method_name: &str, arguments: &Vec<Expr
     let method_descriptor = method_symbol
         .descriptor();
 
-    let method_ref = wrap(
-        compilation_context
-            .constant_pool_mut()
-            .add_method_ref(class_id, method_name, method_descriptor.as_str()),
-    )?;
+    let method_ref = compilation_context.constant_pool_mut().add_method_ref(class_id, method_name, method_descriptor.as_str())?;
 
     for argument in arguments {
         from_expression(argument, compilation_context, instructions)?;

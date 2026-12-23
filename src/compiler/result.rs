@@ -26,6 +26,8 @@ pub enum CompileError {
     UnreachableStatement(String),
 }
 
-pub fn wrap<T>(result: ristretto_classfile::Result<T>) -> CompileResult<T> {
-    result.map_err(|e| CompileError::Ristretto(e))
+impl From<ristretto_classfile::Error> for CompileError {
+    fn from(e: ristretto_classfile::Error) -> Self {
+        CompileError::Ristretto(e)
+    }
 }

@@ -52,7 +52,7 @@ x **Local variable slots are wrong outside the `main` case:**
 
 ### Error handling
 
-- **Use `From` impls instead of `wrap()`.** Add `impl From<ristretto_classfile::Error> for CompileError` and `impl From<std::io::Error> for CompileError`. Every `wrap(x)?` then becomes `x?`, and `.map_err(|e| CompileError::FileSystem(e))` disappears.
+x **Use `From` impls instead of `wrap()`.** Add `impl From<ristretto_classfile::Error> for CompileError` and `impl From<std::io::Error> for CompileError`. Every `wrap(x)?` then becomes `x?`, and `.map_err(|e| CompileError::FileSystem(e))` disappears.
 - **`EMPTY_OK` constant:** write `Ok(())` instead.
 - **`read_file` panics** (`io/mod.rs`) even though `compile` returns a `Result`. Use `fs::read_to_string(path)?`, which also makes the whole `io` module unnecessary.
 - **Panicking accessors and helpers:**
