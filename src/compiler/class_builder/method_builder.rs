@@ -1,7 +1,7 @@
 use crate::ast::{AstMethod, AstScope};
 use crate::compiler::class_builder::instruction;
 use crate::compiler::result::{CompileResult, EMPTY_OK, wrap};
-use crate::compiler::{CompilationContext, CompileError, EmptyCompileResult};
+use crate::compiler::{CompilationContext, CompileError, DataType, EmptyCompileResult};
 use ristretto_classfile::attributes::Attribute::Code;
 use ristretto_classfile::attributes::{Instruction, MaxStack};
 use ristretto_classfile::{Method, MethodAccessFlags};
@@ -22,8 +22,13 @@ pub fn build_method(
 
     let main_method_code = wrap(compilation_context.constant_pool_mut().add_utf8("Code"))?;
 
-    compilation_context.stack_mut().new_layer();
     compilation_context.register_current_method(&ast_method.name().to_string(), ast_method.is_static())?;
+    compilation_context.stack_mut().new_layer();
+
+    if !ast_method.is_static() {
+        let data_type = DataType::Object(compilation_context.current_class_path());
+        compilation_context.stack_mut().push("this", false, data_type);
+    }
 
     for param in ast_method.parameters() {
         let data_type = map_data_type(param.param_type(), param.is_array(), compilation_context.class_loader_mut())?;

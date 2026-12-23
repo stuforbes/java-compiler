@@ -121,7 +121,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "wip"]
     fn should_compile_instance_method_with_a_parameter() {
         compile_source_and_assert_output_is("samples/InstanceMethodParameter.java", "InstanceMethodParameter", "an instance method with a parameter");
     }
