@@ -1,6 +1,5 @@
 use crate::ast::Expression;
 use crate::compiler::class_builder::instruction::expression::from_expression;
-use crate::compiler::result::EMPTY_OK;
 use crate::compiler::{CompilationContext, CompileError, DataType, EmptyCompileResult};
 use ristretto_classfile::attributes::Instruction;
 
@@ -26,7 +25,7 @@ pub(super) fn from_return(
     instructions.push(return_instruction);
 
     compilation_context.mark_current_method_as_having_returned()?;
-    EMPTY_OK
+    Ok(())
 }
 
 fn instruction_for(data_type: &DataType) -> Instruction {

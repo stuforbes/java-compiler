@@ -1,6 +1,5 @@
 use crate::ast::Expression;
 use crate::compiler::class_builder::instruction::expression::from_expression;
-use crate::compiler::result::EMPTY_OK;
 use crate::compiler::{CompilationContext, CompileError, EmptyCompileResult};
 use ristretto_classfile::attributes::Instruction;
 
@@ -32,7 +31,7 @@ fn from_call_expression_on_scoped_object(method_name: &str, arguments: &Vec<Expr
 
     instructions.push(Instruction::Invokevirtual(method_ref));
 
-    EMPTY_OK
+    Ok(())
 }
 
 fn from_call_expression_on_current_class(method_name: &str, arguments: &Vec<Expression>, compilation_context: &mut CompilationContext, instructions: &mut Vec<Instruction>) -> EmptyCompileResult {
@@ -62,7 +61,7 @@ fn from_call_expression_on_current_class(method_name: &str, arguments: &Vec<Expr
 
     instructions.push(Instruction::Invokestatic(method_ref));
 
-    EMPTY_OK
+    Ok(())
 }
 
 

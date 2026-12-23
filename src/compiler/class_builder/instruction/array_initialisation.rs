@@ -1,7 +1,6 @@
 use crate::ast::Expression;
 use crate::compiler::class_builder::instruction::expression::from_expression;
 use crate::compiler::class_builder::instruction::integer_literal::from_integer_literal;
-use crate::compiler::result::EMPTY_OK;
 use crate::compiler::{CompilationContext, CompileError, CompileResult, EmptyCompileResult};
 use ristretto_classfile::attributes::{ArrayType, Instruction};
 
@@ -29,7 +28,7 @@ pub(super) fn from_array_initialisation(
         instructions.push(store.clone());
     }
 
-    EMPTY_OK
+    Ok(())
 }
 
 fn array_instructions_for(array_type: &str, compilation_context: &mut CompilationContext) -> CompileResult<(Instruction, Instruction)> {

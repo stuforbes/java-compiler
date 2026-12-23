@@ -1,6 +1,5 @@
 use ristretto_classfile::attributes::Instruction;
 use crate::compiler::{CompilationContext, CompileResult, EmptyCompileResult};
-use crate::compiler::result::EMPTY_OK;
 
 pub(super) fn from_integer_literal(
     value: i32,
@@ -27,7 +26,7 @@ pub(super) fn from_integer_literal(
     };
 
     instructions.push(instruction);
-    EMPTY_OK
+    Ok(())
 }
 
 fn load_from_constant_pool(value: i32, compilation_context: &mut CompilationContext) -> CompileResult<Instruction> {

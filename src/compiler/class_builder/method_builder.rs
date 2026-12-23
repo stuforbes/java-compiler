@@ -1,6 +1,6 @@
 use crate::ast::{AstMethod, AstScope};
 use crate::compiler::class_builder::instruction;
-use crate::compiler::result::{CompileResult, EMPTY_OK};
+use crate::compiler::result::CompileResult;
 use crate::compiler::{CompilationContext, CompileError, DataType, EmptyCompileResult};
 use ristretto_classfile::attributes::Attribute::Code;
 use ristretto_classfile::attributes::{Instruction, MaxStack};
@@ -80,7 +80,7 @@ fn build_instructions(method: &AstMethod, compilation_context: &mut CompilationC
         instructions.push(Instruction::Return);
     }
 
-    EMPTY_OK
+    Ok(())
 }
 
 fn append_scope_flag_from(

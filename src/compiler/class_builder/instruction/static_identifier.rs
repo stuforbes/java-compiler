@@ -1,5 +1,4 @@
 use crate::compiler::context::ResolvedEntity::{StaticClass, StaticFieldReference, VariableOnStack};
-use crate::compiler::result::EMPTY_OK;
 use crate::compiler::{CompilationContext, CompileResult, EmptyCompileResult};
 use ristretto_classfile::attributes::Instruction;
 use crate::compiler::class_builder::local_variable::load_local;
@@ -24,7 +23,7 @@ pub(super) fn from_static_identifier(name: &str, compilation_context: &mut Compi
             compilation_context.push_scoped_object(path, field_class_id);
         }
     }
-    EMPTY_OK
+    Ok(())
 }
 
 fn add_field_ref(field_name: &str, field_class_descriptor: &str, class_ref: u16, compilation_context: &mut CompilationContext) -> CompileResult<u16> {

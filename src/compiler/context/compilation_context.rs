@@ -1,7 +1,6 @@
 use crate::compiler::context::resolver::{ResolvedEntity, Resolver};
 use crate::compiler::context::state_stack::StateStack;
 use crate::compiler::data_type::DataType;
-use crate::compiler::result::EMPTY_OK;
 use crate::compiler::symbol_table::SymbolTable;
 use crate::compiler::{CompileError, CompileResult, EmptyCompileResult, ObjectReference};
 use crate::java::ClassLoader;
@@ -48,7 +47,7 @@ impl CompilationContext {
             is_static,
             has_returned: false,
         });
-        EMPTY_OK
+        Ok(())
     }
 
     pub(in crate::compiler) fn clear_current_method(&mut self) {
@@ -83,7 +82,7 @@ impl CompilationContext {
         let state = self.current_method.as_mut().ok_or(CompileError::NoEnclosingMethod)?;
 
         state.has_returned = true;
-        EMPTY_OK
+        Ok(())
     }
 
     pub(in crate::compiler) fn add_class(&mut self, class_name: &str) -> ristretto_classfile::Result<u16> {

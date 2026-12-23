@@ -1,6 +1,5 @@
 use crate::ast::Expression;
 use crate::compiler::class_builder::instruction::expression::from_expression;
-use crate::compiler::result::EMPTY_OK;
 use crate::compiler::{CompilationContext, CompileError, EmptyCompileResult};
 use ristretto_classfile::attributes::Instruction;
 use crate::compiler::class_builder::local_variable::store_local;
@@ -42,7 +41,7 @@ fn from_variable_declaration_and_assignment(
     let id = compilation_context.stack_mut().push(name, is_final, data_type.clone());
     instructions.push(store_local(id, &data_type)?);
 
-    EMPTY_OK
+    Ok(())
 }
 
 fn from_variable_reassignment(
@@ -64,5 +63,5 @@ fn from_variable_reassignment(
 
     instructions.push(store_local(id, &data_type)?);
 
-    EMPTY_OK
+    Ok(())
 }
