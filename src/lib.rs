@@ -1,18 +1,17 @@
 pub mod ast;
 pub mod compiler;
-mod io;
 pub mod java;
 pub mod test_support;
 pub mod tools;
 
 use crate::ast::{AstClass, build_ast};
 use crate::compiler::{CompileError, EmptyCompileResult};
-use crate::io::read_file;
 use ristretto_classfile::ClassFile;
 use std::fs;
 
 pub fn compile(source_file_path: &str) -> EmptyCompileResult {
-    let source = read_file(source_file_path);
+    let source = fs::read_to_string(source_file_path)
+        .map_err(|e| CompileError::FileSystem(e.to_string()))?;
 
     let ast_result = build_ast(source.as_str());
 

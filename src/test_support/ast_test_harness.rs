@@ -2,13 +2,15 @@ use crate::ast::Statement;
 use crate::ast::{AstClass, AstMethod, AstParameter};
 use crate::ast::{Expression, SyntaxError};
 use crate::build_ast;
-use crate::io::read_file;
 use crate::test_support::{ComparisonResult, check_and_report_difference, check_and_report_difference_nested, do_comparison};
+
+use std::fs;
 
 const CLASS_WRAPPER: &str = r"public class Simple {%%}";
 
 pub fn build_class_from_source_file_and_compare(file_path: &str, expected_class: AstClass) {
-    let source = read_file(file_path);
+    let source = fs::read_to_string(file_path)
+        .expect(format!("Could not read file: {:}", file_path).as_str());
 
     let actual_class = build_ast(source.as_str());
 

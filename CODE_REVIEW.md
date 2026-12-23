@@ -54,7 +54,7 @@ x **Local variable slots are wrong outside the `main` case:**
 
 x **Use `From` impls instead of `wrap()`.** Add `impl From<ristretto_classfile::Error> for CompileError` and `impl From<std::io::Error> for CompileError`. Every `wrap(x)?` then becomes `x?`, and `.map_err(|e| CompileError::FileSystem(e))` disappears.
 x **`EMPTY_OK` constant:** write `Ok(())` instead.
-- **`read_file` panics** (`io/mod.rs`) even though `compile` returns a `Result`. Use `fs::read_to_string(path)?`, which also makes the whole `io` module unnecessary.
+x **`read_file` panics** (`io/mod.rs`) even though `compile` returns a `Result`. Use `fs::read_to_string(path)?`, which also makes the whole `io` module unnecessary.
 - **Panicking accessors and helpers:**
   - `Token::lexeme()` and `Token::literal()` panic when the value is missing. Return `Option`, or put the literal on the token type itself (`TokenType::String(&'a str)`, `TokenType::Integer(i32)`), which also removes `string_value_from` and `int_value_from`.
   - `SymbolTable::method_named` panics. Return an `Option`, and use `ok_or_else` at the call site; that also removes the `contains_method` pre-check.
